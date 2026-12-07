@@ -1,6 +1,6 @@
 # Papery build plan
 
-*2026-11-22. Direction: [research/shipping.md](research/shipping.md). Design reference: `design/` (the mockups stay as they are; the real app lives in `web/` and `server/`).*
+*2026-11-22. Design reference: `design/` (the mockups stay as they are; the real app lives in `web/` and `server/`).*
 
 ## Layout
 

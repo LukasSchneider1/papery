@@ -415,7 +415,7 @@ kbd { font-family: var(--font-mono); font-size: 11px; padding: 1px 6px; border-r
 }
 .island .icon-btn { width: 34px; height: 34px; border-radius: 50%; }
 .island .icon-btn .i { width: 18px; height: 18px; }
-/* fixed main bar, GoodNotes-style: open documents as tabs, then the tool row */
+/* fixed main bar: open documents as tabs, then the tool row */
 .ed-top {
   position: absolute; top: 0; left: 0; right: 0; height: var(--bar); z-index: 22; display: flex; flex-direction: column;
   /* the editor's one strong colour: the bar wears the accent, the options strip below stays neutral */

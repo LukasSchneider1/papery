@@ -5,7 +5,7 @@
 # Papery
 
 **Handwritten notebooks on your own server.**<br>
-A GoodNotes-style notebook app that runs in the browser: made for the iPad and Apple Pencil,
+A notebook app for handwriting that runs in the browser. Built for iPad and Apple Pencil,
 works on any tablet or computer.
 
 [![tests](https://github.com/LukasSchneider1/papery/actions/workflows/tests.yml/badge.svg)](https://github.com/LukasSchneider1/papery/actions/workflows/tests.yml)
@@ -19,6 +19,7 @@ works on any tablet or computer.
 
 </div>
 
+A free, self-hosted alternative to commercial note apps like Goodnotes or Notability.
 Your notes shouldn't depend on someone else's cloud or a subscription. Papery is one small Docker container:
 open it in Safari on the iPad and write. Every stroke is on your server half a second later, and every
 notebook is also a plain PDF in a folder you can mirror anywhere.
@@ -36,7 +37,7 @@ notebook is also a plain PDF in a folder you can mirror anywhere.
 - 🔄 **Live on every device.** No save or sync button; keeps working when the connection drops.
 - 🗂️ **Tabs and split view.** Two notebooks side by side, pages overview, outline and bookmarks.
 - ☁️ **A PDF of every notebook.** Kept up to date on the server; mirror it to OneDrive, Google Drive or Nextcloud.
-- 🔐 **Yours alone.** Accounts with two-factor login, no tracking, no third-party requests.
+- 🔐 **Your server, your data.** Accounts with two-factor login, no tracking, no third-party requests.
 - 🌗 **Light and dark, English and German.**
 
 ## Quick start
@@ -64,3 +65,10 @@ For use outside your home network, and for full offline use, put Papery behind a
 ## License
 
 MIT, see [LICENSE](LICENSE). Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Papery is a hobby project, provided as is, without warranty. You run your own instance, so keeping its server,
+updates and backups safe is up to you. Found a security problem? See [SECURITY.md](SECURITY.md).
+
+<sub>Papery is an independent open-source project, not affiliated with, endorsed or sponsored by Goodnotes Limited,
+Ginger Labs or Apple Inc. Goodnotes is a trademark of Goodnotes Limited, Notability of Ginger Labs. iPad, Apple Pencil
+and Safari are trademarks of Apple Inc., registered in the U.S. and other countries and regions.</sub>
