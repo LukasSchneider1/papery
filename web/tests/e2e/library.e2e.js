@@ -198,6 +198,16 @@ test('settings: language, theme and 2FA setup', async () => {
   await page.context().close();
 });
 
+// An element's box, measured again if a live update re-rendered the list right then (the old node is gone: null).
+async function box(page, selector) {
+  for (let i = 0; i < 50; i++) {
+    const b = await page.locator(selector).boundingBox().catch(() => null);
+    if (b) return b;
+    await page.waitForTimeout(50);
+  }
+  throw new Error(`${selector} never got a box`);
+}
+
 test('home goes back to the folder the notebook was opened from; drag notebooks and folders onto folders', async () => {
   const page = await loggedIn(browser, srv.url, { locale: 'en-US' });
   const folder = async name => {
@@ -219,8 +229,8 @@ test('home goes back to the folder the notebook was opened from; drag notebooks 
   await page.waitForSelector('.doc .name:text("Optics")');
 
   // drag Optics (mouse: press and move) onto Maths in the sidebar
-  const src = await page.locator('.doc:has(.name:text("Optics")) .cover').boundingBox();
-  const dst = await page.locator('#side a:has(.nm:text("Maths"))').boundingBox();
+  const src = await box(page, '.doc:has(.name:text("Optics")) .cover');
+  const dst = await box(page, '#side a:has(.nm:text("Maths"))');
   await page.mouse.move(src.x + src.width / 2, src.y + src.height / 2);
   await page.mouse.down();
   await page.mouse.move(src.x + 40, src.y + 40, { steps: 4 });
@@ -235,8 +245,8 @@ test('home goes back to the folder the notebook was opened from; drag notebooks 
   // a folder onto another folder card; a folder can't go into itself
   await page.goto(srv.url);
   await page.waitForSelector('.folder b:text("Maths")');
-  const f1 = await page.locator('.folder:has(b:text("Physics"))').boundingBox();
-  const f2 = await page.locator('.folder:has(b:text("Maths"))').boundingBox();
+  const f1 = await box(page, '.folder:has(b:text("Physics"))');
+  const f2 = await box(page, '.folder:has(b:text("Maths"))');
   await page.mouse.move(f1.x + 20, f1.y + f1.height / 2);
   await page.mouse.down();
   await page.mouse.move(f1.x + 30, f1.y + f1.height / 2 + 10, { steps: 3 });
@@ -248,8 +258,8 @@ test('home goes back to the folder the notebook was opened from; drag notebooks 
   // and back to the top level via "Library" in the sidebar
   await page.click('.folder:has(b:text("Maths")) .hit');
   await page.waitForSelector('.folder b:text("Physics")');
-  const f3 = await page.locator('.folder:has(b:text("Physics"))').boundingBox();
-  const lib = await page.locator('#side [data-drop=""]').boundingBox();
+  const f3 = await box(page, '.folder:has(b:text("Physics"))');
+  const lib = await box(page, '#side [data-drop=""]');
   await page.mouse.move(f3.x + 20, f3.y + f3.height / 2);
   await page.mouse.down();
   await page.mouse.move(lib.x + lib.width / 2, lib.y + lib.height / 2, { steps: 10 });
