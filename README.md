@@ -19,7 +19,7 @@ works on any tablet or computer.
 
 </div>
 
-A free, self-hosted alternative to commercial note apps like Goodnotes or Notability.
+A free, self-hosted notes app for handwriting.
 Your notes shouldn't depend on someone else's cloud or a subscription. Papery is one small Docker container:
 open it in Safari on the iPad and write. Every stroke is on your server half a second later, and every
 notebook is also a plain PDF in a folder you can mirror anywhere.
@@ -69,6 +69,5 @@ MIT, see [LICENSE](LICENSE). Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD
 Papery is a hobby project, provided as is, without warranty. You run your own instance, so keeping its server,
 updates and backups safe is up to you. Found a security problem? See [SECURITY.md](SECURITY.md).
 
-<sub>Papery is an independent open-source project, not affiliated with, endorsed or sponsored by Goodnotes Limited,
-Ginger Labs or Apple Inc. Goodnotes is a trademark of Goodnotes Limited, Notability of Ginger Labs. iPad, Apple Pencil
-and Safari are trademarks of Apple Inc., registered in the U.S. and other countries and regions.</sub>
+<sub>Papery is an independent open-source project, not affiliated with, endorsed or sponsored by Apple Inc. iPad, Apple
+Pencil and Safari are trademarks of Apple Inc., registered in the U.S. and other countries and regions.</sub>
