@@ -1,0 +1,60 @@
+# Papery: start with `docker compose up -d`, then create your account:
+#   docker compose exec papery papery user add <name>
+# and open http://<this-server>:8080
+#
+# Papery speaks plain HTTP. On your own network that's fine. To reach it from outside, put it behind
+# your reverse proxy with HTTPS (Traefik, Nginx Proxy Manager, Caddy, ...) and set PAPERY_TRUST_PROXY to its address.
+# Everything about it is in docs/self-hosting.md.
+
+services:
+  papery:
+    image: ghcr.io/lukasschneider1/papery:latest   # the published image (amd64 and arm64)
+    build: .                             # or build it yourself from this folder: docker compose up -d --build
+    container_name: papery
+    restart: unless-stopped
+    # Files in ./data belong to this user. On a NAS, use the IDs of the user that owns the share (`id <user>`).
+    user: "${PUID:-1000}:${PGID:-1000}"
+    ports:
+      - "8080:8080"           # change the left number if 8080 is taken
+    volumes:
+      - ./data:/data          # your notebooks; point this at a NAS share if you like
+    environment:
+      TZ: Europe/Berlin               # time zone for timestamps
+      PAPERY_TRUST_PROXY: "false"     # behind a reverse proxy: its address, e.g. "192.168.1.2" (then cookies get the Secure flag over HTTPS)
+      PAPERY_BASE_PATH: /             # e.g. /papery to serve at https://example.com/papery
+      PAPERY_MAX_UPLOAD_MB: 100       # largest PDF or image you can import
+      PAPERY_QUOTA_MB: 10240          # space per account in MB (10 GB); 0 = no limit, which lets any account fill the disk
+      PAPERY_SESSION_DAYS: 30         # how long a login lasts without use
+      PAPERY_PDF_DELAY: 30            # seconds after the last change before a notebook's PDF in data/users/<name>/PDF is rebuilt (0 = off)
+
+  # Optional: mirror the PDFs (or everything) to a cloud with rclone, one way, every few minutes.
+  # Set it up once:   docker compose run --rm sync config        (pick your cloud, e.g. "onedrive")
+  # Then start it:    SYNC_REMOTE=onedrive:Papery docker compose --profile sync up -d
+  sync:
+    image: rclone/rclone:1.68
+    profiles: [sync]
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    volumes:
+      - ./data:/data:ro               # read-only: the mirror never changes your notebooks
+      - ./rclone:/config/rclone       # rclone's settings and cloud login (rclone.conf)
+    environment:
+      SYNC_REMOTE: ${SYNC_REMOTE:-}           # where to: "<remote>:<folder>", e.g. onedrive:Papery
+      SYNC_INTERVAL: ${SYNC_INTERVAL:-300}    # seconds between runs
+      SYNC_WHAT: ${SYNC_WHAT:-pdf}            # pdf: each account's PDF folder; all: the whole data folder (a backup)
+    # `docker compose run --rm sync <args>` runs rclone with those args (e.g. config); otherwise the mirror loop runs.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ $$# -gt 0 ]; then exec rclone "$$@"; fi
+        [ -n "$$SYNC_REMOTE" ] || { echo "Set SYNC_REMOTE, e.g. SYNC_REMOTE=onedrive:Papery"; exit 1; }
+        while true; do
+          if [ "$$SYNC_WHAT" = all ]; then
+            rclone sync /data "$$SYNC_REMOTE" --exclude /sessions.json --exclude "*.tmp" --exclude "*.moving"
+          else
+            rclone sync /data/users "$$SYNC_REMOTE" --exclude "*.tmp" --include "/*/PDF/**"
+          fi
+          sleep "$$SYNC_INTERVAL"
+        done
+      - sync

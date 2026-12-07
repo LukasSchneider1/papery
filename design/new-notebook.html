@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>New notebook · Papery</title>
+<link rel="stylesheet" href="assets/papery.css">
+<script src="assets/viewer.js"></script>
+<script src="assets/mock.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <div class="screen">
+    <iframe class="backdrop" src="library.html?embed" tabindex="-1" aria-hidden="true"></iframe>
+    <div class="scrim">
+      <div class="sheet new-nb">
+        <div class="sheet-head"><div><h2 id="h">New notebook</h2><p>in Semester 3</p></div><a class="icon-btn" href="library.html" aria-label="Close"><svg class="i"><use href="assets/icons.svg#x"/></svg></a></div>
+        <div class="new-grid">
+          <div class="new-preview">
+            <div class="pv-page" id="pvPage"></div>
+            <div class="pv-cover" id="pvCover"></div>
+            <div class="pv-meta" id="pvMeta"></div>
+          </div>
+          <div class="new-form">
+            <div class="form-row" style="margin-top:4px"><span class="eyebrow">Name</span><input class="field" id="name" value="Computer Networks"></div>
+            <div class="form-row"><span class="eyebrow">Type</span>
+              <div class="seg full" data-group id="kind">
+                <button aria-pressed="true" data-k="notebook"><svg class="i"><use href="assets/icons.svg#notebook"/></svg>Notebook</button>
+                <button aria-pressed="false" data-k="note"><svg class="i"><use href="assets/icons.svg#note"/></svg>Quick note</button>
+              </div>
+            </div>
+            <div class="form-row"><span class="eyebrow">Paper</span><div class="paper-opts" data-group id="paper"></div></div>
+            <div class="form-row"><span class="eyebrow">Paper colour</span><div class="paper-colors" data-group id="pcolor"></div></div>
+            <div class="form-row"><span class="eyebrow">Size</span>
+              <div class="wrap-row">
+                <div class="wrap-row" data-group id="size"></div>
+                <span style="flex:1"></span>
+                <div class="seg" data-group id="orient">
+                  <button aria-pressed="true" data-o="p" aria-label="Portrait"><svg class="i"><use href="assets/icons.svg#tablet"/></svg></button>
+                  <button aria-pressed="false" data-o="l" aria-label="Landscape"><svg class="i"><use href="assets/icons.svg#tablet-l"/></svg></button>
+                </div>
+              </div>
+              <div class="wrap-row" id="customRow" hidden style="margin-top:4px">
+                <label class="dim"><input class="field" id="cw" type="number" min="50" max="2000" value="300" inputmode="numeric"><span>mm</span></label>
+                <span class="muted">×</span>
+                <label class="dim"><input class="field" id="ch" type="number" min="50" max="2000" value="300" inputmode="numeric"><span>mm</span></label>
+                <span class="muted" style="font-size:12.5px">50 – 2000 mm</span>
+              </div>
+            </div>
+            <div class="form-row" id="coverRow"><span class="eyebrow">Cover</span><div class="wrap-row"><div class="wrap-row" data-group id="cover"></div><button class="cover-upload" id="coverUpload" title="Upload an image" aria-pressed="false"><svg class="i"><use href="assets/icons.svg#image"/></svg></button><input type="file" id="coverFile" accept="image/*" hidden></div></div>
+          </div>
+        </div>
+        <div class="sheet-foot">
+          <span class="grow"></span>
+          <a class="btn quiet" href="library.html">Cancel</a>
+          <a class="btn primary" id="create" href="editor.html">Create notebook</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<style>.dim{display:flex;align-items:center;gap:6px;color:var(--text-3);font-size:13px}.dim .field{width:96px;height:38px;border-radius:999px;text-align:center}</style>
+<script type="module">
+  const $ = id => document.getElementById(id);
+  const SIZES = { A4: [210, 297], A5: [148, 210], B5: [176, 250], Letter: [216, 279] };
+  // Custom paper: 50 mm minimum, 2000 mm (2 m) maximum per side — larger than A0, well below PDF's page-size limit.
+  const clamp = v => Math.min(2000, Math.max(50, Math.round(+v) || 50));
+  const s = { kind: 'notebook', paper: 'lined', color: 'white', size: 'A5', o: 'p', cover: 'moss' };
+  const cap = w => w[0].toUpperCase() + w.slice(1);
+
+  $('paper').innerHTML = ['blank', 'lined', 'squared', 'dotted'].map(p => `<button class="paper-opt" aria-pressed="${p === s.paper}" data-v="${p}"><span class="pp">${P.pageSVG({ paper: p, w: 90, h: 120 })}</span>${cap(p)}</button>`).join('');
+  $('pcolor').innerHTML = Object.entries(P.papers).map(([k, v]) => `<button class="paper-color" aria-pressed="${k === s.color}" data-v="${k}"><i style="--c:${v.bg}"></i>${v.name}</button>`).join('');
+  $('size').innerHTML = Object.entries(SIZES).map(([k, [w, h]]) => `<button class="chip" aria-pressed="${k === s.size}" data-v="${k}">${k}<small>${w}×${h}</small></button>`).join('') + `<button class="chip" aria-pressed="false" data-v="Custom">Custom</button>`;
+  for (const id of ['cw', 'ch']) { $(id).addEventListener('input', render); $(id).addEventListener('change', () => { $(id).value = clamp($(id).value); render(); }); }
+  $('cover').innerHTML = Object.entries(P.covers).map(([k, c]) => `<button class="swatch" style="--c:${c};width:34px;height:34px" aria-pressed="${k === s.cover}" data-v="${k}" title="${cap(k)}"></button>`).join('');
+
+  function render() {
+    const custom = s.size === 'Custom';
+    $('customRow').hidden = !custom;
+    let [w, h] = custom ? [clamp($('cw').value), clamp($('ch').value)] : SIZES[s.size];
+    if (s.o === 'l') [w, h] = [h, w];
+    $('pvPage').className = 'pv-page' + (w > h ? ' landscape' : '');
+    $('pvPage').style.width = custom ? `${Math.max(24, Math.round(Math.min(220, 250 * w / h)))}px` : '';
+    $('pvPage').innerHTML = P.pageSVG({ paper: s.paper, color: s.color, w, h });
+    $('pvCover').innerHTML = P.symbol({ kind: s.kind, cover: s.cover, paper: s.paper, color: s.color, coverImg: s.img });
+    $('coverUpload').classList.toggle('has-img', !!s.img);
+    $('coverUpload').style.backgroundImage = s.img ? `url("${s.img}")` : '';
+    $('coverUpload').setAttribute('aria-pressed', !!s.img);
+    document.querySelectorAll('#cover .swatch').forEach(b => b.setAttribute('aria-pressed', !s.img && b.dataset.v === s.cover));
+    $('pvMeta').textContent = `${custom ? `${w}×${h} mm` : s.size} · ${cap(s.paper)} · ${P.papers[s.color].name}`;
+    $('orient').hidden = custom;
+    const note = s.kind === 'note';
+    $('coverRow').hidden = note;
+    $('h').textContent = note ? 'New quick note' : 'New notebook';
+    $('create').textContent = note ? 'Create note' : 'Create notebook';
+    $('create').href = note ? 'editor.html#note' : 'editor.html';
+    if (note && $('name').value === 'Computer Networks') $('name').value = 'Note · 19 Nov';
+    if (!note && $('name').value === 'Note · 19 Nov') $('name').value = 'Computer Networks';
+  }
+  for (const [id, key] of [['paper', 'paper'], ['pcolor', 'color'], ['size', 'size'], ['cover', 'cover']]) $(id).addEventListener('pick', e => { s[key] = e.detail.dataset.v; if (key === 'cover') s.img = null; render(); });
+  // Own cover image: shown cropped to fill the cover; picking a colour again replaces it.
+  $('coverUpload').onclick = () => $('coverFile').click();
+  $('coverFile').onchange = e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const fr = new FileReader();
+    fr.onload = () => { s.img = fr.result; render(); };
+    fr.readAsDataURL(f);
+  };
+  $('kind').addEventListener('pick', e => { s.kind = e.detail.dataset.k; render(); });
+  $('orient').addEventListener('pick', e => { s.o = e.detail.dataset.o; render(); });
+  render();
+</script>
+</body>
+</html>

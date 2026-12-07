@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26" width="88" height="88">
+  <style>
+    .sheet { fill: #16181B } .wave { stroke: #FFFFFF }
+    @media (prefers-color-scheme: dark) { .sheet { fill: #F1F3F5 } .wave { stroke: #0D1117 } }
+  </style>
+  <path class="sheet" d="M6 3h11l6 6v13a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 5 22V4.5A1.5 1.5 0 0 1 6.5 3z"/>
+  <path d="M17 3v4.5A1.5 1.5 0 0 0 18.5 9H23z" fill="#C4F135"/>
+  <path class="wave" d="M8.6 16.4c1.3-2.4 2.4-2.4 3 0s1.8 2.4 3 0 2-2.2 3 0" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+</svg>

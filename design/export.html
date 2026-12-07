@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Export · Papery</title>
+<link rel="stylesheet" href="assets/papery.css">
+<script src="assets/viewer.js"></script>
+<script src="assets/mock.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <div class="screen">
+    <iframe class="backdrop" src="editor.html?embed" tabindex="-1" aria-hidden="true"></iframe>
+    <div class="scrim">
+      <div class="sheet" style="width:min(100%,600px)">
+        <div class="sheet-head"><div><h2>Export & share</h2><p>Algorithms & Data Structures</p></div><a class="icon-btn" href="editor.html" aria-label="Close"><svg class="i "><use href="assets/icons.svg#x"/></svg></a></div>
+        <div class="sheet-body">
+          <div class="form-row" style="margin-top:6px"><span class="eyebrow">Pages</span>
+            <div class="seg full" data-group id="what">
+              <button aria-pressed="false" data-w="all">Whole notebook <span class="muted mono" style="font-size:11px">12</span></button>
+              <button aria-pressed="false" data-w="cur">This page <span class="muted mono" style="font-size:11px">1</span></button>
+              <button aria-pressed="true" data-w="pick">Choose…</button>
+            </div>
+            <div class="strip" id="strip"></div>
+          </div>
+          <div class="form-row"><span class="eyebrow">Format</span>
+            <div class="opt-cards" data-group id="fmt">
+              <button class="opt-card" aria-pressed="true" data-f="pdf"><b><svg class="i "><use href="assets/icons.svg#pdf"/></svg>PDF</b><span>Sharp, any number of pages</span></button>
+              <button class="opt-card" aria-pressed="false" data-f="png"><b>PNG</b><span>One page, image</span></button>
+              <button class="opt-card" aria-pressed="false" data-f="jpg"><b>JPG</b><span>One page, smaller</span></button>
+            </div>
+            <span class="muted hint-line" id="fmtHint" style="font-size:12.5px"></span>
+          </div>
+          <div class="form-row" style="gap:0">
+            <div class="toggle-row"><span><b>Include paper pattern</b></span><button class="switch" role="switch" aria-checked="true"></button></div>
+          </div>
+        </div>
+        <div class="sheet-foot">
+          <span class="mono muted" style="font-size:12px" id="size">≈ 1.4 MB</span><span class="grow"></span>
+          <button class="btn mouse-only" data-toast="Saved to Downloads" data-toast-keep><svg class="i "><use href="assets/icons.svg#import"/></svg>Download</button>
+          <button class="btn primary touch-only" data-toast="Opening share sheet…"><svg class="i "><use href="assets/icons.svg#share"/></svg>Share…</button>
+          <button class="btn primary mouse-only" data-toast="Opening share dialog…"><svg class="i "><use href="assets/icons.svg#share"/></svg>Share…</button>
+          <button class="btn touch-only" data-toast="Saved to Files"><svg class="i "><use href="assets/icons.svg#import"/></svg>Save to Files</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module">
+
+const ic = P.icon, picked = new Set([0, 1]);
+let what = 'pick', fmt = 'pdf';
+const strip = document.getElementById('strip');
+// The page strip always stays (so the sheet never changes height) and shows what goes out;
+// tapping a page there switches to "Choose".
+const CUR = 0;
+function render() {
+  const n = what === 'all' ? 12 : what === 'cur' ? 1 : picked.size;
+  const out = i => (what === 'all' ? true : what === 'cur' ? i === CUR : picked.has(i));
+  strip.innerHTML = P.notebook.map((p, i) => `<div class="thumb ${out(i) ? 'selected' : ''}" data-i="${i}"><div class="pg">${P.pageSVG({ ...p, color: 'white' })}<span class="tick">${ic('check')}</span></div><span class="no">${i + 1}</span></div>`).join('');
+  const single = n === 1;
+  document.querySelectorAll('#fmt [data-f]').forEach(b => { if (b.dataset.f !== 'pdf') b.setAttribute('aria-disabled', !single); });
+  if (!single && fmt !== 'pdf') { fmt = 'pdf'; document.querySelectorAll('#fmt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === 'pdf')); }
+  document.getElementById('fmtHint').textContent = single ? '' : 'PNG and JPG: pick one page.';
+  document.getElementById('size').textContent = `${n} page${n > 1 ? 's' : ''} · ≈ ${fmt === 'pdf' ? (0.12 * n + 0.2).toFixed(1) + ' MB' : fmt === 'png' ? '820 KB' : '310 KB'}`;
+}
+strip.addEventListener('click', e => {
+  const t = e.target.closest('.thumb');
+  if (!t) return;
+  const i = +t.dataset.i;
+  if (what !== 'pick') { // start choosing from what was shown
+    picked.clear();
+    P.notebook.forEach((_, j) => (what === 'all' || j === CUR) && picked.add(j));
+    what = 'pick';
+    document.querySelectorAll('#what button').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === 'pick'));
+  }
+  picked.has(i) ? picked.delete(i) : picked.add(i);
+  if (!picked.size) picked.add(i);
+  render();
+});
+document.getElementById('what').addEventListener('pick', e => { what = e.detail.dataset.w; render(); });
+document.getElementById('fmt').addEventListener('pick', e => { if (e.detail.getAttribute('aria-disabled') === 'true') { document.querySelectorAll('#fmt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === fmt)); return; } fmt = e.detail.dataset.f; render(); });
+render();
+
+</script>
+</body>
+</html>

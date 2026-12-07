@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Papery</title>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/papery.css">
+<script type="module" src="assets/editor.js"></script>
+</head>
+<body>
+<div class="app">
+  <div class="screen editor" id="ed">
+    <div class="ed-scroll" id="scroll"><div class="sizer" id="sizer"><div class="pages" id="pages"></div></div></div>
+    <header class="ed-top">
+      <div class="ed-row tab-row">
+        <a class="icon-btn" href="./" id="home"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#home"/></svg></a>
+        <div class="tabs" role="tablist" id="tabs"></div><button class="icon-btn tab-add" id="tabAdd" data-menu><svg class="i" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg></button>
+        <span class="grow"></span>
+        <span class="save-state" id="saveState" data-s="saved"></span>
+      </div>
+      <div class="ed-row tool-row">
+        <div class="tr-l"><button class="icon-btn" id="outlineBtn" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#sidebar"/></svg></button><button class="icon-btn" id="pagesBtn"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#pages"/></svg></button><button class="icon-btn" id="readBtn" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#eye"/></svg></button></div>
+        <div class="tools" id="tools" role="toolbar"></div>
+        <button class="read-chip" id="readChip"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#eye"/></svg><span id="readLbl"></span><span class="read-done" id="readDone"></span></button>
+        <div class="tr-r"><button class="icon-btn" id="splitBtn" data-menu><svg class="i" aria-hidden="true"><use href="assets/icons.svg#split"/></svg></button><button class="icon-btn" id="shareBtn"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#share"/></svg></button><button class="icon-btn" id="moreBtn" data-menu><svg class="i" aria-hidden="true"><use href="assets/icons.svg#more"/></svg></button></div>
+      </div>
+    </header>
+    <div class="island undo-pill">
+      <button class="icon-btn" id="undo" disabled><svg class="i" aria-hidden="true"><use href="assets/icons.svg#undo"/></svg></button>
+      <button class="icon-btn" id="redo" disabled><svg class="i" aria-hidden="true"><use href="assets/icons.svg#redo"/></svg></button>
+    </div>
+    <div class="island dock" id="dock" role="toolbar" data-edge="top"></div>
+    <div class="island zoom-pill mouse-only">
+      <button class="icon-btn sm" id="zoomOut"><svg class="i sm" aria-hidden="true"><use href="assets/icons.svg#minus"/></svg></button>
+      <button class="lbl" id="zoomLbl">100%</button>
+      <button class="icon-btn sm" id="zoomIn"><svg class="i sm" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg></button>
+    </div>
+    <div class="island pg-pill">
+      <button class="icon-btn sm" id="prev"><svg class="i sm" aria-hidden="true"><use href="assets/icons.svg#chev-l"/></svg></button>
+      <span class="lbl" id="pgLbl"></span>
+      <button class="icon-btn sm" id="next"><svg class="i sm" aria-hidden="true"><use href="assets/icons.svg#chev-r"/></svg></button>
+    </div>
+    <aside class="side" id="side" hidden>
+      <div class="side-head"><div class="seg full" data-group id="sideSeg"><button data-v="outline" aria-pressed="true"></button><button data-v="bm" aria-pressed="false"></button></div><button class="icon-btn sm" id="sideClose"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#x"/></svg></button></div>
+      <div class="side-body" id="sideBody"></div>
+      <div class="side-foot"><button class="btn sm" id="sideAdd"></button></div>
+    </aside>
+    <div class="pane2" id="pane2" hidden></div>
+    <div class="split-grip" id="splitGrip"></div>
+    <div class="pop" id="pop-insert"></div>
+    <div class="menu" id="menu"></div>
+    <input type="file" id="imgInput" accept="image/*" hidden>
+    <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden>
+  </div>
+</div>
+</body>
+</html>

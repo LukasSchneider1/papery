@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Papery · Log in</title>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/papery.css">
+<script type="module" src="assets/login.js"></script>
+</head>
+<body>
+<main class="login">
+  <form class="login-card" id="form" novalidate>
+    <span class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M6 3h11l6 6v13a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 5 22V4.5A1.5 1.5 0 0 1 6.5 3z" fill="var(--text)"/><path d="M17 3v4.5A1.5 1.5 0 0 0 18.5 9H23z" fill="var(--accent)"/><path d="M8.6 16.4c1.3-2.4 2.4-2.4 3 0s1.8 2.4 3 0 2-2.2 3 0" stroke="var(--surface)" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg> papery</span>
+    <label id="nameRow"><span class="eyebrow" data-t="loginName">Name</span>
+      <input class="field" id="name" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label id="pwRow"><span class="eyebrow" data-t="password">Password</span>
+      <input class="field" id="password" name="password" type="password" autocomplete="current-password" required></label>
+    <label id="codeRow" hidden><span class="eyebrow" data-t="code2fa">2FA code</span>
+      <input class="field code" id="code" name="code" autocomplete="one-time-code" inputmode="text" spellcheck="false" placeholder="123456"></label>
+    <p class="note" id="codeNote" data-t="codeNote" hidden>Code from your authenticator app, or one of your recovery codes.</p>
+    <p class="msg" id="msg" role="alert"></p>
+    <button class="btn primary" id="go" data-t="login">Log in</button>
+    <button class="btn quiet" type="button" id="back" data-t="otherAccount" hidden>Use a different account</button>
+  </form>
+</main>
+</body>
+</html>

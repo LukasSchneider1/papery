@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Settings · Papery</title>
+<link rel="stylesheet" href="assets/papery.css">
+<script src="assets/viewer.js"></script>
+<script src="assets/mock.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <div class="screen settings">
+    <aside class="sidebar">
+      <a class="brand" href="library.html" id="logo"></a>
+      <nav class="nav">
+        <a href="library.html"><svg class="i"><use href="assets/icons.svg#back"/></svg><span data-de="Bibliothek">Library</span></a>
+      </nav>
+      <div class="nav-head"><span class="eyebrow" data-de="Einstellungen">Settings</span></div>
+      <nav class="nav" id="secnav">
+        <a href="#general" aria-current="page"><svg class="i"><use href="assets/icons.svg#settings"/></svg><span data-de="Allgemein">General</span></a>
+        <a href="#writing"><svg class="i"><use href="assets/icons.svg#pen"/></svg><span data-de="Schreiben">Writing</span></a>
+        <a href="#storage"><svg class="i"><use href="assets/icons.svg#storage"/></svg><span data-de="Speicher & Backup">Storage & backup</span></a>
+        <a href="#about"><svg class="i"><use href="assets/icons.svg#info"/></svg><span data-de="Über Papery">About</span></a>
+      </nav>
+    </aside>
+    <main class="set-main" id="main">
+      <div class="set-col">
+        <a class="btn quiet sm" href="library.html" style="margin:0 0 10px -12px" id="backNarrow"><svg class="i sm"><use href="assets/icons.svg#back"/></svg><span data-de="Bibliothek">Library</span></a>
+        <h1 data-de="Einstellungen">Settings</h1>
+
+        <section class="set-section" id="general">
+          <h2 class="eyebrow" data-de="Allgemein">General</h2>
+          <div class="group">
+            <div class="item"><svg class="i lead"><use href="assets/icons.svg#sun"/></svg><div class="txt"><b data-de="Darstellung">Appearance</b></div>
+              <div class="seg" data-group id="theme"><button data-t="system" data-de="System">System</button><button data-t="light" data-de="Hell">Light</button><button data-t="dark" data-de="Dunkel">Dark</button></div></div>
+            <div class="item"><svg class="i lead"><use href="assets/icons.svg#drop"/></svg><div class="txt"><b data-de="Akzentfarbe">Accent colour</b></div>
+              <div class="wrap-row" data-group id="accent"><button class="swatch" data-a="lime" style="--c:#C4F135" title="Lime"></button><button class="swatch" data-a="cobalt" style="--c:#3355FF" title="Cobalt"></button><button class="swatch" data-a="fuchsia" style="--c:#FF4FA3" title="Fuchsia"></button></div></div>
+            <div class="item"><svg class="i lead"><use href="assets/icons.svg#globe"/></svg><div class="txt"><b data-de="Sprache">Language</b></div>
+              <div class="seg" data-group id="lang"><button aria-pressed="true" data-l="en">English</button><button aria-pressed="false" data-l="de">Deutsch</button></div></div>
+            <div class="item"><svg class="i lead"><use href="assets/icons.svg#flow-v"/></svg><div class="txt"><b data-de="Seiten blättern">Page flow</b></div>
+              <div class="seg" data-group id="flow"><button data-f="v" data-de="Vertikal">Vertical</button><button data-f="h" data-de="Horizontal">Horizontal</button></div></div>
+            <a class="item" href="new-notebook.html" style="text-decoration:none"><svg class="i lead"><use href="assets/icons.svg#notebook"/></svg><div class="txt"><b data-de="Standardpapier">Default paper</b></div>
+              <span class="muted" style="font-size:14px">A5 · Lined · White</span><svg class="i muted"><use href="assets/icons.svg#chev-r"/></svg></a>
+          </div>
+        </section>
+
+        <section class="set-section" id="writing">
+          <h2 class="eyebrow" data-de="Schreiben">Writing</h2>
+          <div class="group">
+            <div class="item touch-only"><svg class="i lead"><use href="assets/icons.svg#hand"/></svg><div class="txt"><b data-de="Mit dem Finger zeichnen">Draw with finger</b><span class="d" data-de="Aus: nur der Pencil schreibt, Finger scrollen und zoomen.">Off: only the Pencil writes, fingers scroll and zoom.</span></div><button class="switch" role="switch" aria-checked="false" id="finger"></button></div>
+            <div class="item"><svg class="i lead"><use href="assets/icons.svg#pressure"/></svg><div class="txt"><b data-de="Druckempfindlichkeit">Pressure</b></div><button class="switch" role="switch" aria-checked="true"></button></div>
+            <div class="item touch-only"><svg class="i lead"><use href="assets/icons.svg#undo"/></svg><div class="txt"><b data-de="Zwei-Finger-Tipp = Rückgängig">Two-finger tap to undo</b></div><button class="switch" role="switch" aria-checked="true"></button></div>
+            <div class="item mouse-only"><svg class="i lead"><use href="assets/icons.svg#code"/></svg><div class="txt"><b data-de="Tastenkürzel">Keyboard shortcuts</b><span class="d">P · H · E · L · S <span data-de="für Werkzeuge">for tools</span>, ⌘Z / ⇧⌘Z, Space + drag <span data-de="zum Verschieben">to pan</span></span></div></div>
+          </div>
+        </section>
+
+        <section class="set-section" id="storage">
+          <h2 class="eyebrow" data-de="Speicher & Backup">Storage & backup</h2>
+
+          <!-- iPad / Safari: data lives in the app's storage, backups go out through Files -->
+          <div class="group ipad-only">
+            <div class="item" style="display:block">
+              <div style="display:flex;align-items:baseline;gap:10px"><b style="flex:1" data-de="Auf diesem iPad gespeichert">Stored on this iPad</b><span class="mono muted" style="font-size:12px">412 MB · 31.2 GB <span data-de="frei">free</span></span></div>
+              <div class="store-bar"><span style="width:58%;background:var(--accent)"></span><span style="width:30%;background:#33617F"></span><span style="width:4%;background:var(--line-2)"></span></div>
+              <div class="legend"><span><i style="--c:var(--accent)"></i><span data-de="Notizbücher">Notebooks</span> 240 MB</span><span><i style="--c:#33617F"></i>PDFs 124 MB</span><span><i style="--c:var(--line-2)"></i><span data-de="Vorschaubilder">Thumbnails</span> 48 MB</span></div>
+            </div>
+            <div class="item"><svg class="i lead"><use href="assets/icons.svg#check"/></svg><div class="txt"><b data-de="Vor Aufräumen geschützt">Protected from cleanup</b></div><span class="status-ok" data-de="An">On</span></div>
+            <div class="item"><svg class="i lead"><use href="assets/icons.svg#backup"/></svg><div class="txt"><b data-de="Bibliothek sichern">Back up library</b><span class="d" data-de="Eine .zip mit Ordnern, Notizbüchern und PDFs, z. B. nach iCloud Drive oder Nextcloud.">One .zip with folders, notebooks and PDFs, e.g. to iCloud Drive or Nextcloud.</span><span class="d mono" style="font-size:11.5px;margin-top:6px"><span data-de="Zuletzt">Last</span>: 17 Nov, 21:04 · iCloud Drive › Papery</span></div><button class="btn primary" data-toast="Backup ready · choose where to save" data-de="Jetzt sichern">Back up now</button></div>
+            <div class="item"><svg class="i lead"><use href="assets/icons.svg#clock"/></svg><div class="txt"><b data-de="Backup-Erinnerung">Backup reminder</b></div><div class="seg" data-group><button aria-pressed="false" data-de="Aus">Off</button><button aria-pressed="true" data-de="Wöchentlich">Weekly</button><button aria-pressed="false" data-de="Monatlich">Monthly</button></div></div>
+            <div class="item"><svg class="i lead"><use href="assets/icons.svg#restore"/></svg><div class="txt"><b data-de="Aus Backup wiederherstellen">Restore from backup</b></div><button class="btn" data-de="Datei wählen…">Choose file…</button></div>
+          </div>
+
+          <!-- Desktop (Chrome/Edge): the library is a real folder on disk -->
+          <div class="group desktop-only">
+            <div class="item" style="align-items:flex-start"><svg class="i lead" style="margin-top:2px"><use href="assets/icons.svg#folder"/></svg><div class="txt"><b data-de="Bibliotheksordner">Library folder</b><span class="d" data-de="Liegt er in Nextcloud, iCloud Drive oder Dropbox, sind deine Notizen dort gesichert und lesbar.">Inside Nextcloud, iCloud Drive or Dropbox, your notes are backed up and readable there.</span>
+              <span class="path-chip"><svg class="i sm"><use href="assets/icons.svg#folder"/></svg>~/Nextcloud/Papery</span>
+              <div class="tree-preview">Papery/
+├─ Semester 3/
+│  ├─ Algorithms &amp; Data Structures.papery   <em>← editable notebook</em>
+│  ├─ Algorithms &amp; Data Structures.pdf      <em>← readable copy</em>
+│  ├─ OS — 05 CPU Scheduling.papery
+│  ├─ Exercises/
+│  └─ Exam prep/
+└─ Personal/</div></div>
+              <button class="btn" data-toast="Pick a folder" data-de="Ändern…">Change…</button></div>
+            <div class="item"><svg class="i lead"><use href="assets/icons.svg#pdf"/></svg><div class="txt"><b data-de="Lesbare PDFs mitschreiben">Write readable PDFs</b></div><button class="switch" role="switch" aria-checked="true"></button></div>
+            <div class="item"><svg class="i lead"><use href="assets/icons.svg#check"/></svg><div class="txt"><b data-de="Status">Status</b></div><span class="status-ok" data-de="gerade eben">just now</span></div>
+            <div class="item"><svg class="i lead"><use href="assets/icons.svg#backup"/></svg><div class="txt"><b data-de="Backup als .zip">Back up as .zip</b></div><button class="btn" data-toast="Downloading Papery-Backup-2026-11-19.zip" data-de="Herunterladen">Download</button><button class="btn" data-de="Wiederherstellen…">Restore…</button></div>
+          </div>
+        </section>
+
+        <section class="set-section" id="about">
+          <h2 class="eyebrow" data-de="Über Papery">About</h2>
+          <div class="group">
+            <div class="item"><span class="lead" style="width:20px" id="logo2"></span><div class="txt"><b>Papery 0.1.0</b><span class="d" data-de="Open Source · MIT-Lizenz · keine Konten, kein Tracking">Open source · MIT license · no accounts, no tracking</span></div></div>
+            <div class="item"><svg class="i lead"><use href="assets/icons.svg#code"/></svg><div class="txt"><b data-de="Quellcode">Source code</b></div><span class="muted" style="font-size:13px" data-de="Link folgt">link follows</span></div>
+            <div class="item"><svg class="i lead"><use href="assets/icons.svg#info"/></svg><div class="txt"><b data-de="Lizenzen von Drittanbietern">Third-party licenses</b><span class="d">Schibsted Grotesk, Spline Sans Mono (SIL OFL 1.1) · <span data-de="Icons eigens gezeichnet">icons drawn for Papery</span></span></div><svg class="i muted"><use href="assets/icons.svg#chev-r"/></svg></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<script type="module">
+  const $ = id => document.getElementById(id);
+  $('logo').innerHTML = P.logo() + 'papery';
+  $('logo2').innerHTML = `<span style="display:block;width:22px;height:22px">${P.logo()}</span>`;
+  const style = document.createElement('style');
+  style.textContent = '#backNarrow{display:none} @container app (max-width:1000px){#backNarrow{display:inline-flex}} .group a.item:hover{background:var(--hover)}';
+  document.head.append(style);
+
+  // Appearance and page flow drive the real mockup state.
+  const mark = (id, attr, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute('aria-pressed', b.dataset[attr] === v));
+  mark('theme', 't', Mock.st.themeMode || Mock.st.theme);
+  mark('flow', 'f', Mock.st.flow || 'v');
+  mark('accent', 'a', Mock.st.accent);
+  $('accent').addEventListener('pick', e => { Mock.st.accent = e.detail.dataset.a; Mock.save(); Mock.apply(); });
+  addEventListener('mockchange', () => mark('accent', 'a', Mock.st.accent));
+  $('theme').addEventListener('pick', e => {
+    const t = e.detail.dataset.t;
+    Mock.st.themeMode = t;
+    Mock.st.theme = t === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t;
+    Mock.save(); Mock.apply();
+  });
+  $('flow').addEventListener('pick', e => { Mock.st.flow = e.detail.dataset.f; Mock.save(); });
+  $('finger').setAttribute('aria-checked', !!Mock.st.finger);
+  $('finger').addEventListener('click', () => { Mock.st.finger = $('finger').getAttribute('aria-checked') === 'true'; Mock.save(); });
+
+  // German preview: swap every [data-de] text (strings live in one place in the real app).
+  $('lang').addEventListener('pick', e => {
+    const de = e.detail.dataset.l === 'de';
+    document.documentElement.lang = de ? 'de' : 'en';
+    document.querySelectorAll('[data-de]').forEach(el => {
+      el.dataset.en ??= el.textContent;
+      el.textContent = de ? el.dataset.de : el.dataset.en;
+    });
+  });
+
+  // Section nav follows scroll.
+  const links = [...document.querySelectorAll('#secnav a')];
+  $('main').addEventListener('scroll', () => {
+    const top = $('main').getBoundingClientRect().top;
+    let cur = links[0];
+    links.forEach(a => { const s = document.querySelector(a.hash); if (s.getBoundingClientRect().top - top < 120) cur = a; });
+    links.forEach(a => (a === cur ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  }, { passive: true });
+</script>
+</body>
+</html>

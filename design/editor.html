@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Editor · Papery</title>
+<link rel="stylesheet" href="assets/papery.css">
+<script src="assets/viewer.js"></script>
+<script src="assets/mock.js" defer></script>
+<script src="assets/ink.js" defer></script>
+<script src="assets/lib.js" defer></script>
+<script src="assets/editor.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <div class="screen editor" id="ed">
+    <div class="ed-scroll" id="scroll"><div class="pages" id="pages"></div></div>
+
+    <!-- GoodNotes-style: open documents as tabs on top, tools in the row below. Buttons on the left open
+         their menus/panels on the left, buttons on the right on the right. -->
+    <header class="ed-top">
+      <div class="ed-row tab-row">
+        <a class="icon-btn" href="library.html" title="Home" aria-label="Home"><svg class="i"><use href="assets/icons.svg#home"/></svg></a>
+        <!-- tap the active tab for rename, move & more -->
+        <div class="tabs" id="tabs" role="tablist" aria-label="Open documents"></div>
+        <button class="icon-btn tab-add" id="tabAdd" data-menu="m-open" title="Open in new tab" aria-label="Open in new tab"><svg class="i"><use href="assets/icons.svg#plus"/></svg></button>
+      </div>
+      <div class="ed-row tool-row">
+        <div class="tr-l">
+          <button class="icon-btn" id="outlineBtn" title="Outline & bookmarks" aria-label="Outline and bookmarks" aria-pressed="false"><svg class="i"><use href="assets/icons.svg#sidebar"/></svg></button>
+          <a class="icon-btn" href="pages.html" id="pagesBtn" title="Pages" aria-label="Pages"><svg class="i"><use href="assets/icons.svg#pages"/></svg></a>
+          <button class="icon-btn" id="readBtn" title="Read-only" aria-label="Read-only" aria-pressed="false"><svg class="i"><use href="assets/icons.svg#eye"/></svg></button>
+        </div>
+        <div class="tools" id="tools" role="toolbar" aria-label="Tools"></div>
+        <!-- read-only takes the tools' place -->
+        <button class="read-chip" id="readChip" title="Back to editing"><svg class="i"><use href="assets/icons.svg#eye"/></svg>Read-only<span class="read-done">Edit</span></button>
+        <div class="tr-r">
+          <button class="icon-btn" id="splitBtn" data-menu="m-split" data-align="right" title="Split view" aria-label="Split view"><svg class="i"><use href="assets/icons.svg#split"/></svg></button>
+          <a class="icon-btn" href="export.html" title="Export & share" aria-label="Export and share"><svg class="i"><use href="assets/icons.svg#share"/></svg></a>
+          <button class="icon-btn" data-menu="m-more" data-align="right" title="More" aria-label="More"><svg class="i"><use href="assets/icons.svg#more"/></svg></button>
+        </div>
+      </div>
+    </header>
+    <div class="island undo-pill">
+      <button class="icon-btn" id="undo" title="Undo (⌘Z)" aria-label="Undo"><svg class="i"><use href="assets/icons.svg#undo"/></svg></button>
+      <button class="icon-btn" id="redo" title="Redo (⇧⌘Z)" aria-label="Redo"><svg class="i"><use href="assets/icons.svg#redo"/></svg></button>
+    </div>
+
+    <div class="pane2" id="pane2" hidden></div>
+    <div class="split-grip" id="splitGrip" title="Drag to resize"></div>
+    <aside class="side" id="side" hidden>
+      <div class="side-head"><div class="seg full" id="sideSeg"><button data-v="outline" aria-pressed="true">Outline</button><button data-v="bm" aria-pressed="false">Bookmarks</button></div><button class="icon-btn sm" id="sideClose" aria-label="Close"><svg class="i"><use href="assets/icons.svg#x"/></svg></button></div>
+      <div class="side-body" id="sideBody"></div>
+      <div class="side-foot"><button class="btn sm" id="sideAdd"></button></div>
+    </aside>
+
+    <!-- options of the active tool (pens, colours, sizes); tap the tool again to hide it, drag it anywhere to move it to another edge -->
+    <div class="island dock" id="dock" role="toolbar" aria-label="Tool options" data-edge="top"></div>
+    <input type="file" id="imgInput" accept="image/*" hidden>
+
+    <div class="island zoom-pill mouse-only">
+      <button class="icon-btn sm" aria-label="Zoom out"><svg class="i sm"><use href="assets/icons.svg#minus"/></svg></button>
+      <span class="lbl">100%</span>
+      <button class="icon-btn sm" aria-label="Zoom in"><svg class="i sm"><use href="assets/icons.svg#plus"/></svg></button>
+    </div>
+    <div class="island pg-pill">
+      <button class="icon-btn sm" id="prev" aria-label="Previous page"><svg class="i sm"><use href="assets/icons.svg#chev-l"/></svg></button>
+      <span class="lbl" id="pgLbl">1 / 12</span>
+      <button class="icon-btn sm" id="next" aria-label="Next page"><svg class="i sm"><use href="assets/icons.svg#chev-r"/></svg></button>
+    </div>
+
+    <!-- tool options: tap the active tool again -->
+    <div class="pop" id="pop-pen">
+      <div class="pen-styles" data-group id="penStyles">
+        <button aria-pressed="false" data-s="ballpoint"><canvas width="240" height="68"></canvas>Ballpoint</button>
+        <button aria-pressed="true" data-s="fountain"><canvas width="240" height="68"></canvas>Fountain</button>
+        <button aria-pressed="false" data-s="calligraphy"><canvas width="240" height="68"></canvas>Calligraphy</button>
+      </div>
+    </div>
+    <div class="pop" id="pop-shapes">
+      <div class="shape-grid" data-group id="shapeKind">
+        <button aria-pressed="false" data-s="line" title="Line"><svg class="i lg"><use href="assets/icons.svg#line"/></svg></button>
+        <button aria-pressed="true" data-s="arrow" title="Arrow"><svg class="i lg"><use href="assets/icons.svg#arrow"/></svg></button>
+        <button aria-pressed="false" data-s="rect" title="Rectangle"><svg class="i lg"><use href="assets/icons.svg#rect"/></svg></button>
+        <button aria-pressed="false" data-s="ellipse" title="Ellipse"><svg class="i lg"><use href="assets/icons.svg#ellipse"/></svg></button>
+      </div>
+    </div>
+    <div class="pop" id="pop-size">
+      <div class="size-head"><span class="eyebrow" id="sizeName">Pen size</span><output id="sizeVal"></output></div>
+      <canvas id="sizePrev" width="560" height="110"></canvas>
+      <input type="range" class="slider" id="sizeRange" aria-label="Size in millimetres">
+    </div>
+    <div class="pop" id="pop-text">
+      <div class="font-pick" data-group id="textFonts">
+        <button aria-pressed="true" data-f="sans"><span data-font="sans">Aa</span>Sans</button>
+        <button aria-pressed="false" data-f="hand"><span data-font="hand">Aa</span>Hand</button>
+        <button aria-pressed="false" data-f="mono"><span data-font="mono">Aa</span>Mono</button>
+      </div>
+    </div>
+    <div class="pop" id="pop-insert">
+      <button class="btn" id="insPhoto"><svg class="i"><use href="assets/icons.svg#image"/></svg>Photo or image…</button>
+      <span class="eyebrow">Elements</span>
+      <div class="el-grid" id="elGrid"></div>
+    </div>
+    <div class="pop" id="pop-color">
+      <div class="hue-grid" id="hues"></div>
+    </div>
+
+    <div class="menu" id="m-split" style="max-height:70%;overflow:auto"></div>
+    <!-- recent documents, or browse the library folder by folder (down to single pages) -->
+    <div class="menu" id="m-open"></div>
+    <div class="menu" id="m-title">
+      <div class="menu-label eyebrow" id="docSub"></div>
+      <button data-open="dlg-move" id="moveBtn"><svg class="i"><use href="assets/icons.svg#folder-move"/></svg>Move to…</button>
+      <button data-open="dlg-cover"><svg class="i"><use href="assets/icons.svg#image"/></svg>Change cover…</button>
+      <button id="renameBtn"><svg class="i"><use href="assets/icons.svg#rename"/></svg>Rename</button>
+      <button data-toast="Added to Favourites"><svg class="i"><use href="assets/icons.svg#star"/></svg>Add to Favourites</button>
+      <button data-toast="Duplicated"><svg class="i"><use href="assets/icons.svg#duplicate"/></svg>Duplicate</button>
+      <a href="export.html"><svg class="i"><use href="assets/icons.svg#share"/></svg>Export & share…</a>
+      <div class="sep"></div>
+      <button id="closeTab"><svg class="i"><use href="assets/icons.svg#x"/></svg>Close tab</button>
+      <div class="sep"></div>
+      <button class="danger" data-toast="Moved to Trash"><svg class="i"><use href="assets/icons.svg#trash"/></svg>Move to Trash</button>
+    </div>
+    <template data-lib-overlays></template>
+    <div class="menu" id="m-link">
+      <button id="linkOpen"><svg class="i"><use href="assets/icons.svg#link"/></svg>Open link</button>
+      <button class="danger" id="linkRemove"><svg class="i"><use href="assets/icons.svg#x"/></svg>Remove link</button>
+    </div>
+    <div class="scrim" id="dlg-link" data-dialog hidden>
+      <div class="sheet" style="width:min(100%,420px)">
+        <div class="sheet-head"><div><h2>Add link</h2><p>Tap the linked area to follow it</p></div><button class="icon-btn" data-close aria-label="Close"><svg class="i"><use href="assets/icons.svg#x"/></svg></button></div>
+        <div class="sheet-body pdf-opts">
+          <div class="seg full" data-group id="linkKind"><button data-k="page" aria-pressed="true">Page</button><button data-k="doc" aria-pressed="false">Document</button><button data-k="web" aria-pressed="false">Web</button></div>
+          <div id="linkPage"><select class="field" id="linkPageSel" aria-label="Page"></select></div>
+          <div id="linkDoc" hidden><select class="field" id="linkDocSel" aria-label="Document"></select></div>
+          <div id="linkWeb" hidden><input class="field" id="linkUrl" type="url" placeholder="https://…" aria-label="Web address"></div>
+        </div>
+        <div class="sheet-foot"><span class="grow"></span><button class="btn quiet" data-close>Cancel</button><button class="btn primary" data-close id="linkGo">Add link</button></div>
+      </div>
+    </div>
+ <!-- GoodNotes-style: where first, then a paper (tap to add) or a source -->
+    <div class="scrim" id="dlg-add" data-dialog hidden>
+      <div class="sheet" style="width:min(100%,500px)">
+        <div class="sheet-head"><div><h2>Add page</h2><p id="addSub"></p></div><button class="icon-btn" data-close aria-label="Close"><svg class="i"><use href="assets/icons.svg#x"/></svg></button></div>
+        <div class="sheet-body pdf-opts">
+          <div class="seg full" data-group id="addWhere"><button data-w="before" aria-pressed="false">Before</button><button data-w="after" aria-pressed="true">After</button><button data-w="end" aria-pressed="false">Last page</button></div>
+          <span class="eyebrow">Paper</span>
+          <div class="paper-opts" id="addPaper"></div>
+          <span class="eyebrow">From</span>
+          <div class="src-opts" id="addSrc">
+            <button data-src="image"><svg class="i"><use href="assets/icons.svg#image"/></svg>Image</button>
+            <button class="touch-only" data-src="scan"><svg class="i"><use href="assets/icons.svg#scan"/></svg>Scan</button>
+            <button class="touch-only" data-src="photo"><svg class="i"><use href="assets/icons.svg#camera"/></svg>Take photo</button>
+            <button data-src="pdf"><svg class="i"><use href="assets/icons.svg#pdf"/></svg>Import PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="pageImgInput" accept="image/*" hidden>
+    <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden>
+    <div class="scrim" id="dlg-pdf" data-dialog hidden>
+      <div class="sheet" style="width:min(100%,440px)">
+        <div class="sheet-head"><div><h2>Insert PDF</h2><p id="pdfName"></p></div><button class="icon-btn" data-close aria-label="Close"><svg class="i"><use href="assets/icons.svg#x"/></svg></button></div>
+        <div class="sheet-body pdf-opts">
+          <span class="eyebrow">Pages</span>
+          <div class="seg full" data-group id="pdfRange"><button data-r="all" aria-pressed="true">All <small id="pdfCount"></small></button><button data-r="some" aria-pressed="false">Choose</button></div>
+          <div class="range-row" id="pdfSome"><input class="field" id="pdfFrom" type="number" min="1" value="1" aria-label="From page"><span>to</span><input class="field" id="pdfTo" type="number" min="1" aria-label="To page"></div>
+          <span class="eyebrow">Insert</span>
+          <div class="seg full" data-group id="pdfWhere"><button data-w="before" aria-pressed="false">Before</button><button data-w="after" aria-pressed="true">After</button><button data-w="end" aria-pressed="false">Last page</button></div>
+        </div>
+        <div class="sheet-foot"><span class="grow"></span><button class="btn quiet" data-close>Cancel</button><button class="btn primary" data-close id="pdfGo">Insert pages</button></div>
+      </div>
+    </div>
+    <div class="menu" id="m-more" style="min-width:236px">
+      <div class="menu-label eyebrow">Page flow</div>
+      <div style="padding:2px 6px 8px"><div class="seg full" id="flowSeg">
+        <button data-f="v"><svg class="i"><use href="assets/icons.svg#flow-v"/></svg>Vertical</button>
+        <button data-f="h"><svg class="i"><use href="assets/icons.svg#flow-h"/></svg>Horizontal</button>
+      </div></div>
+      <div class="sep"></div>
+      <button class="edit-only" data-open="dlg-add" id="addBtn"><svg class="i"><use href="assets/icons.svg#page-add"/></svg>Add page…</button>
+      <button class="edit-only" data-toast="Template changed to Squared"><svg class="i"><use href="assets/icons.svg#notebook"/></svg>Change template…</button>
+      <button id="bmBtn"><svg class="i"><use href="assets/icons.svg#bookmark"/></svg><span>Bookmark</span></button>
+      <button id="pageTab"><svg class="i"><use href="assets/icons.svg#pages"/></svg>Open in new tab</button>
+      <button class="edit-only" data-toast="Page duplicated"><svg class="i"><use href="assets/icons.svg#duplicate"/></svg>Duplicate page</button>
+      <button class="danger edit-only" data-toast="Page deleted"><svg class="i"><use href="assets/icons.svg#trash"/></svg>Delete page</button>
+      <div class="sep"></div>
+      <a href="settings.html"><svg class="i"><use href="assets/icons.svg#settings"/></svg>Settings</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recents · Papery</title>
+<link rel="stylesheet" href="assets/papery.css">
+<script src="assets/viewer.js"></script>
+<script src="assets/mock.js" defer></script>
+<script src="assets/lib.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <div class="screen lib">
+    <aside class="sidebar" data-sidebar="recents"></aside>
+    <div class="drawer-scrim" data-drawer></div>
+    <main class="main">
+      <div class="topbar">
+        <button class="icon-btn menu-toggle" data-drawer aria-label="Show folders"><svg class="i"><use href="assets/icons.svg#sidebar"/></svg></button>
+        <label class="search"><svg class="i"><use href="assets/icons.svg#search"/></svg><input placeholder="Search notebooks & folders" value=""><kbd class="mouse-only">⌘K</kbd></label>
+        <a class="btn" href="editor.html#note"><svg class="i"><use href="assets/icons.svg#note"/></svg>Quick note</a>
+        <button class="btn primary" data-menu="m-new" data-align="end" title="Double-tap for a quick note"><svg class="i"><use href="assets/icons.svg#plus"/></svg>New</button>
+      </div>
+      <div class="title-row"><h1>Recents</h1></div>
+      <div class="content" id="list"></div>
+    </main>
+    <template data-lib-overlays></template>
+  </div>
+</div>
+<script type="module">
+const d = P.docs, g = (t, items) => `<div class="list-group"><span class="eyebrow">${t}</span></div><div class="list">${items.map(([doc, when]) => P.docRow(doc, { when })).join('')}</div>`;
+document.getElementById('list').innerHTML =
+  g('Today', [[d[0], '14:32'], [{ ...d[3] }, '09:10']]) +
+  g('Yesterday', [[d[1], '16:05'], [d[2], '11:48']]) +
+  g('Earlier this week', [[d[4], 'Mon'], [{ ...d[7], path: 'Semester 3 / Exercises' }, 'Mon'], [{ kind: 'notebook', name: 'Reading list', cover: 'sage', paper: 'dotted', pages: 3, path: 'Personal' }, 'Sun']]);
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pages · Papery</title>
+<link rel="stylesheet" href="assets/papery.css">
+<script src="assets/viewer.js"></script>
+<script src="assets/mock.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <div class="screen">
+    <iframe class="backdrop" src="editor.html?embed" tabindex="-1" aria-hidden="true"></iframe>
+    <div class="scrim" style="padding:18px">
+      <div class="sheet full" style="position:relative">
+        <div class="sheet-head">
+          <a class="icon-btn" href="editor.html" aria-label="Back to notebook" style="margin:0 0 0 -10px"><svg class="i "><use href="assets/icons.svg#back"/></svg></a>
+          <div><h2>Pages</h2><p>Algorithms & Data Structures</p></div>
+          <span style="flex:1"></span>
+          <button class="btn" data-menu="m-add" data-align="end"><svg class="i "><use href="assets/icons.svg#plus"/></svg>Add page</button>
+          <a class="btn primary" href="editor.html">Done</a>
+        </div>
+        <div class="sheet-body" style="flex:1"><div class="thumbs" id="thumbs"></div></div>
+        <div class="island action-bar" id="bar">
+          <span class="count" id="cnt">2 selected</span><span class="vsep"></span>
+          <button class="btn quiet sm" data-toast="2 pages duplicated"><svg class="i "><use href="assets/icons.svg#duplicate"/></svg>Duplicate</button>
+          <a class="btn quiet sm" href="export.html"><svg class="i "><use href="assets/icons.svg#share"/></svg>Export…</a>
+          <button class="btn quiet sm danger" data-toast="2 pages deleted"><svg class="i "><use href="assets/icons.svg#trash"/></svg>Delete</button>
+          <span class="vsep"></span>
+          <button class="icon-btn sm" id="clear" aria-label="Clear selection"><svg class="i "><use href="assets/icons.svg#x"/></svg></button>
+        </div>
+        <div class="menu" id="m-add">
+          <div class="menu-label eyebrow">Add after page 1 · paper</div>
+          <button data-toast="Lined page added">Same as current<small>Lined</small></button>
+          <div class="sep"></div>
+          <button data-toast="Blank page added">Blank</button>
+          <button data-toast="Lined page added">Lined</button>
+          <button data-toast="Squared page added">Squared</button>
+          <button data-toast="Dotted page added">Dotted</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module">
+const ic = P.icon, sel = new Set([3, 4]);
+let order = P.notebook.map((_, i) => i); // order[position] = original page index
+const thumbs = document.getElementById('thumbs');
+function render(insertAt = -1, dragging = -1) {
+  thumbs.innerHTML = order.map((pi, pos) => {
+    const p = P.notebook[pi];
+    return `<div class="thumb ${sel.has(pi) ? 'selected' : ''} ${pi === 0 ? 'current' : ''} ${pos === dragging ? 'ghost' : ''}" data-pos="${pos}">
+      ${pos === insertAt ? '<span class="insert"></span>' : ''}
+      <div class="pg">${P.pageSVG({ ...p, color: 'white' })}<span class="tick">${ic('check')}</span></div>
+      <span class="no">${pos + 1}</span>
+    </div>`;
+  }).join('') + `<div class="thumb add" data-menu="m-add"><div class="pg">${insertAt === order.length ? '<span class="insert"></span>' : ''}${ic('plus', 'lg')}</div><span class="no">Add page</span></div>`;
+  document.getElementById('cnt').textContent = `${sel.size} selected`;
+  document.getElementById('bar').hidden = !sel.size;
+}
+// Mouse/Pencil: press and move to drag a page. Finger: long-press, then drag (a plain swipe scrolls).
+// A tap without moving toggles selection.
+let dragging = false;
+document.addEventListener('touchmove', e => { if (dragging) e.preventDefault(); }, { passive: false });
+thumbs.addEventListener('pointerdown', e => {
+  const t = e.target.closest('.thumb[data-pos]');
+  if (!t || e.button > 0) return;
+  const from = +t.dataset.pos, start = { x: e.clientX, y: e.clientY }, touch = e.pointerType === 'touch';
+  const host = thumbs.closest('.sheet'), hr = host.getBoundingClientRect(), s = hr.width / host.offsetWidth;
+  const svg = t.querySelector('.pg svg').outerHTML, pr = t.querySelector('.pg').getBoundingClientRect();
+  let ghost = null, to = from, armed = !touch, moved = false;
+  const hold = touch && setTimeout(() => { armed = dragging = true; }, 350); // block scrolling from here on
+  const move = m => {
+    if (m.pointerId !== e.pointerId) return;
+    const far = Math.hypot(m.clientX - start.x, m.clientY - start.y) > 6;
+    if (far) moved = true;
+    if (!armed) { if (far) end(); return; } // finger moved before long-press: it's a scroll
+    if (!ghost && !far) return;
+    if (!ghost) {
+      dragging = true;
+      ghost = document.createElement('div');
+      ghost.className = 'drag-ghost';
+      ghost.style.width = pr.width / s + 'px'; ghost.style.height = pr.height / s + 'px';
+      ghost.innerHTML = svg;
+      host.append(ghost);
+    }
+    ghost.style.left = (m.clientX - hr.left) / s - ghost.offsetWidth / 2 + 'px';
+    ghost.style.top = (m.clientY - hr.top) / s - ghost.offsetHeight / 2 + 'px';
+    // insertion point = before the first page whose centre is right of / below the pointer
+    const cards = [...thumbs.querySelectorAll('.thumb[data-pos]')];
+    to = cards.findIndex(c => { const r = c.getBoundingClientRect(); return m.clientY < r.bottom && (m.clientX < r.left + r.width / 2 || m.clientY < r.top); });
+    if (to < 0) to = order.length;
+    render(to, from);
+  };
+  const end = () => {
+    clearTimeout(hold); dragging = false;
+    document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', end);
+  };
+  const up = u => {
+    if (u.pointerId !== e.pointerId) return;
+    end();
+    if (!ghost) { if (!moved) { const pi = order[from]; sel.has(pi) ? sel.delete(pi) : sel.add(pi); render(); } return; }
+    ghost.remove();
+    const [pi] = order.splice(from, 1);
+    order.splice(to > from ? to - 1 : to, 0, pi);
+    render();
+    if (to !== from && to !== from + 1) P.toast(`Page moved to position ${order.indexOf(pi) + 1}`);
+  };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', end);
+});
+document.getElementById('clear').onclick = () => { sel.clear(); render(); };
+render();
+</script>
+</body>
+</html>

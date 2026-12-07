@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-hub>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papery · Design mockups</title>
+<link rel="stylesheet" href="assets/papery.css">
+<script src="assets/viewer.js"></script>
+<script src="assets/mock.js" defer></script>
+<style>
+  body { overflow: auto; }
+  .hub { max-width: 1120px; margin: 0 auto; padding: 48px 28px 140px; }
+  .hub header { display: flex; align-items: center; gap: 16px; }
+  .hub header svg { width: 48px; height: 48px; }
+  .hub h1 { font-size: clamp(40px, 6vw, 64px); font-weight: 780; letter-spacing: -.055em; line-height: .95; }
+  .hub .lede { max-width: 640px; color: var(--text-2); font-size: 17px; margin-top: 18px; }
+  .hub h2 { font-size: 13px; margin: 56px 0 16px; }
+  .screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .scr { display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); text-decoration: none; transition: border-color .15s, transform .15s; }
+  .scr:hover { border-color: var(--accent-line); transform: translateY(-2px); }
+  .scr .i { color: var(--accent-line); width: 24px; height: 24px; margin-bottom: 6px; }
+  .scr b { font-size: 16px; font-weight: 660; }
+  .scr span { font-size: 13.5px; color: var(--text-3); }
+  .empties { margin-top: 16px; font-size: 14px; color: var(--text-3); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .empties a { color: var(--text); text-decoration: none; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+  .empties a:hover { border-color: var(--accent-line); }
+  .cards3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .acc { text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 18px; padding: 0; overflow: hidden; cursor: pointer; }
+  .acc[aria-pressed="true"] { border-color: var(--text); }
+  .acc .sw { height: 120px; display: flex; align-items: flex-end; padding: 14px; gap: 8px; }
+  .acc .sw i { height: 34px; border-radius: 10px; flex: 1; }
+  .acc .t { padding: 14px 16px 16px; }
+  .acc .t b { font-size: 16px; } .acc .t p { font-size: 13.5px; color: var(--text-3); margin-top: 4px; }
+  .type { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 26px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; }
+  .type .big { font-size: 56px; font-weight: 760; letter-spacing: -.05em; line-height: 1; }
+  .type .mid { font-size: 20px; color: var(--text-2); margin-top: 12px; }
+  .type .mono-s { font-family: var(--font-mono); font-size: 13px; color: var(--text-2); line-height: 1.8; }
+  .row-sw { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+  .row-sw figure { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: var(--text-3); font-family: var(--font-mono); }
+  .row-sw .dot { width: 44px; height: 44px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
+  .row-sw .hl { width: 64px; height: 22px; border-radius: 4px; background: var(--c); opacity: .75; margin: 11px 0; }
+  .covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 22px; }
+  .covers svg { width: 100%; overflow: visible; filter: drop-shadow(0 6px 8px rgba(0,0,0,.14)); }
+  .papers { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
+  .papers figure { display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: var(--text-3); font-family: var(--font-mono); }
+  .papers svg { width: 100%; display: block; box-shadow: var(--shadow-page); border-radius: 3px; }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+  .icons div { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border-radius: 12px; font-size: 10px; color: var(--text-3); font-family: var(--font-mono); }
+  .icons div:hover { background: var(--hover); color: var(--text); }
+  .icons .i { width: 24px; height: 24px; color: var(--text); }
+  .notes { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 8px 22px; }
+  .notes li { list-style: none; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--text-2); display: grid; grid-template-columns: 170px 1fr; gap: 16px; }
+  .notes li:first-child { border-top: 0; }
+  .notes li b { color: var(--text); font-weight: 620; }
+  @media (max-width: 720px) { .type { grid-template-columns: 1fr; } .notes li { grid-template-columns: 1fr; gap: 4px; } }
+</style>
+</head>
+<body>
+<div class="hub">
+  <header><span id="logo"></span><span class="eyebrow">Design mockups · v1 · 19 Nov 2026</span></header>
+  <h1 style="margin-top:22px">papery</h1>
+  <p class="lede">Handwritten notes, on your own terms. Calm UI, the page is the hero, the tools float out of the way. Use the bar at the bottom to switch device frame (iPad landscape / portrait, desktop), light / dark and the three accent ideas.</p>
+
+  <h2 class="eyebrow">Screens</h2>
+  <div class="screens" id="screens"></div>
+
+  <p class="empties">Empty states: <a href="empty.html#first">first run</a><a href="empty.html#folder">empty folder</a><a href="empty.html#search">no results</a><a href="empty.html#favourites">favourites</a><a href="empty.html#recents">recents</a><a href="empty.html#trash">trash</a></p>
+
+  <h2 class="eyebrow">Accent · all three selectable in Settings</h2>
+  <div class="cards3" id="accents"></div>
+
+  <h2 class="eyebrow">Type</h2>
+  <div class="type">
+    <div>
+      <div class="big">Schibsted Grotesk</div>
+      <div class="mid">UI and headings. Sturdy, a little editorial, not the usual app font. Ä Ö Ü ß ready.</div>
+    </div>
+    <div class="mono-s">Spline Sans Mono<br>Labels, dates, page numbers, sizes.<br>12 pages · 2 h ago · A5 210×148<br><br><span class="muted">Both SIL Open Font License, bundled with the app, no Google Fonts calls.</span></div>
+  </div>
+
+  <h2 class="eyebrow">Ink & highlighter presets · + 1 own colour per tool</h2>
+  <div class="row-sw" id="inks"></div>
+  <div class="row-sw" id="highs" style="margin-top:14px"></div>
+
+  <h2 class="eyebrow">Notebooks, quick notes, PDFs · 8 cover colours</h2>
+  <div class="covers" id="covers"></div>
+
+  <h2 class="eyebrow">Paper · blank, lined, squared, dotted × white, cream, dark</h2>
+  <div class="papers" id="papers"></div>
+
+  <h2 class="eyebrow">Icons · drawn for Papery</h2>
+  <div class="icons" id="icons"></div>
+
+  <h2 class="eyebrow">What’s clickable / notes</h2>
+  <ul class="notes">
+    <li><b>Editor</b><span>Pen, highlighter, eraser and shapes really draw (mouse, finger off by default, Apple Pencil with pressure). Tap the active tool again for its options. Undo/redo, keys P H E L S, ⌘Z. Lasso shows a demo selection.</span></li>
+    <li><b>Page flow</b><span>Editor ··· menu or Settings → Vertical / Horizontal.</span></li>
+    <li><b>Library</b><span>New menu, ··· menu on items (rename, favourite, move, trash), grid/list, folder dialog, move dialog, sidebar drawer on iPad portrait.</span></li>
+    <li><b>Storage</b><span>No cloud sync in v1. iPad: library lives in Papery, one-tap .zip backup to Files (iCloud Drive, Nextcloud…). Desktop Chrome/Edge: library is a real folder on disk, with readable PDFs next to the notebooks.</span></li>
+    <li><b>German</b><span>Settings → Language → Deutsch switches that screen live, as a check that longer German labels fit.</span></li>
+    <li><b>Static parts</b><span>Page reordering (shown mid-drag), import progress, share sheet (system UI).</span></li>
+  </ul>
+</div>
+<script type="module">
+  const $ = id => document.getElementById(id);
+  $('logo').innerHTML = P.logo();
+  const scr = [
+    ['library.html', 'library', 'Library', 'Folders, notebooks, quick notes, PDFs'],
+    ['recents.html', 'clock', 'Recents', 'List view, grouped by day'],
+    ['search.html', 'search', 'Search', 'Names of folders and notebooks'],
+    ['trash.html', 'trash', 'Trash', '30 days to restore'],
+    ['favourites.html', 'star', 'Favourites', 'Starred notebooks from every folder'],
+    ['new-notebook.html', 'notebook', 'New notebook', 'Paper, colour, size, cover'],
+    ['import-pdf.html', 'import', 'PDF import', 'Pick, name, place'],
+    ['editor.html', 'pen', 'Editor · notebook', 'Try drawing'],
+    ['editor.html#pdf', 'pdf', 'Editor · PDF', 'Annotated lecture slides'],
+    ['editor.html#note', 'note', 'Editor · quick note', 'Single page, cream & dotted'],
+    ['pages.html', 'pages', 'Page overview', 'Select, reorder, add, delete'],
+    ['export.html', 'share', 'Export & share', 'PDF, PNG, JPG · share sheet'],
+    ['settings.html', 'settings', 'Settings & backup', 'Theme, language, page flow, storage'],
+  ];
+  $('screens').innerHTML = scr.map(([h, i, t, d]) => `<a class="scr" href="${h}">${P.icon(i)}<b>${t}</b><span>${d}</span></a>`).join('');
+
+  const acc = [
+    ['lime', 'Highlighter lime', 'The colour of a marker on paper. Loud in small doses, graphite everywhere else. My pick.', ['#C4F135', '#151917', '#E8EAE5']],
+    ['cobalt', 'Cobalt ink', 'Calmer and more “serious”, like a fountain pen cartridge. Safe, less own.', ['#3355FF', '#151917', '#E8EAE5']],
+    ['fuchsia', 'Fuchsia marker', 'Playful and very recognisable, still clean on graphite neutrals.', ['#FF4FA3', '#151917', '#E8EAE5']],
+  ];
+  const renderAcc = () => {
+    $('accents').innerHTML = acc.map(([k, n, d, c]) => `<button class="acc" data-k="${k}" aria-pressed="${Mock.st.accent === k}"><div class="sw" style="background:${c[0]}">${c.slice(1).map(x => `<i style="background:${x}"></i>`).join('')}</div><div class="t"><b>${n}</b><p>${d}</p></div></button>`).join('');
+  };
+  renderAcc();
+  $('accents').addEventListener('click', e => { const b = e.target.closest('.acc'); if (!b) return; Mock.st.accent = b.dataset.k; Mock.save(); Mock.apply(); renderAcc(); });
+  addEventListener('mockchange', renderAcc);
+
+  $('inks').innerHTML = P.inks.map(([n, c]) => `<figure><span class="dot" style="--c:${c}"></span>${n}</figure>`).join('');
+  $('highs').innerHTML = P.highs.map(([n, c]) => `<figure><span class="hl" style="--c:${c}"></span>${n}</figure>`).join('');
+  const papers = ['lined', 'squared', 'dotted', 'blank'];
+  $('covers').innerHTML = Object.keys(P.covers).map((k, i) => P.symbol({ kind: 'notebook', cover: k, paper: papers[i % 4] })).join('') +
+    P.symbol({ kind: 'note', cover: 'lilac', paper: 'dotted', color: 'cream' }) + P.symbol({ kind: 'note', cover: 'ochre', paper: 'lined' }) + P.symbol({ kind: 'pdf', cover: 'moss' }) + P.symbol({ kind: 'pdf', cover: 'rose' });
+  $('papers').innerHTML = [['lined', 'white'], ['squared', 'white'], ['dotted', 'cream'], ['lined', 'cream'], ['squared', 'dark'], ['dotted', 'dark']]
+    .map(([p, c]) => `<figure>${P.pageSVG({ paper: p, color: c, w: 148, h: 120 })}${p} · ${c}</figure>`).join('');
+  fetch('assets/icons.svg').then(r => r.text()).then(t => {
+    const ids = [...t.matchAll(/<symbol id="([^"]+)"/g)].map(m => m[1]);
+    $('icons').innerHTML = ids.map(id => `<div>${P.icon(id)}${id}</div>`).join('');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Import PDF · Papery</title>
+<link rel="stylesheet" href="assets/papery.css">
+<script src="assets/viewer.js"></script>
+<script src="assets/mock.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <div class="screen">
+    <iframe class="backdrop" src="library.html?embed" tabindex="-1" aria-hidden="true"></iframe>
+    <div class="scrim">
+      <div class="sheet" style="width:min(100%,560px)">
+        <div class="sheet-head"><div><h2>Import PDF</h2></div><a class="icon-btn" href="library.html" aria-label="Close"><svg class="i "><use href="assets/icons.svg#x"/></svg></a></div>
+        <div class="sheet-body" id="step1">
+          <div class="dropzone">
+            <svg class="i "><use href="assets/icons.svg#pdf"/></svg>
+            <b class="mouse-only">Drop a PDF here</b><b class="touch-only">Choose a PDF</b>
+            <span>Stays on this device.</span>
+            <button class="btn primary" id="pick" style="margin-top:8px"><svg class="i "><use href="assets/icons.svg#import"/></svg><span class="touch-only">Browse Files</span><span class="mouse-only">Choose file…</span></button>
+          </div>
+        </div>
+        <div class="sheet-body" id="step2" hidden>
+          <div class="file-row">
+            <span class="sym" id="sym"></span>
+            <span class="grow"><b>05-cpu-scheduling.pdf</b><span>38 pages</span></span>
+            <button class="icon-btn sm" id="again" aria-label="Choose another file"><svg class="i "><use href="assets/icons.svg#x"/></svg></button>
+          </div>
+          <div class="form-row"><span class="eyebrow">Name</span><input class="field" value="OS — 05 CPU Scheduling"></div>
+          <div class="form-row"><span class="eyebrow">Import as</span>
+            <div class="seg full" data-group><button aria-pressed="true">New notebook</button><button aria-pressed="false">Add to an existing notebook</button></div>
+          </div>
+          <div class="form-row"><span class="eyebrow">Save in</span>
+            <button class="pick-row"><svg class="i "><use href="assets/icons.svg#folder"/></svg><span class="grow">Semester 3</span><span class="muted" style="font-size:13px">Change</span><svg class="i "><use href="assets/icons.svg#chev-r"/></svg></button>
+          </div>
+          <div class="form-row" id="prog" hidden><span class="eyebrow">Importing · page 12 of 38</span><div class="progress"><span style="--p:32%"></span></div></div>
+        </div>
+        <div class="sheet-foot"><span class="grow"></span><a class="btn quiet" href="library.html">Cancel</a><button class="btn primary" id="go" disabled>Import</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module">
+
+const $ = id => document.getElementById(id);
+$('sym').innerHTML = P.symbol({ kind: 'pdf', cover: 'moss' });
+const show = two => { $('step1').hidden = two; $('step2').hidden = !two; $('go').disabled = !two; };
+$('pick').onclick = () => show(true);
+$('again').onclick = () => show(false);
+$('go').onclick = () => { $('prog').hidden = false; $('go').disabled = true; setTimeout(() => (location.href = 'editor.html#pdf'), 1400); };
+
+</script>
+</body>
+</html>

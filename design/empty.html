@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Empty states · Papery</title>
+<link rel="stylesheet" href="assets/papery.css">
+<script src="assets/viewer.js"></script>
+<script src="assets/mock.js" defer></script>
+<script src="assets/lib.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <div class="screen lib">
+    <aside class="sidebar" data-sidebar="all"></aside>
+    <div class="drawer-scrim" data-drawer></div>
+    <main class="main">
+      <div class="topbar">
+        <button class="icon-btn menu-toggle" data-drawer aria-label="Show folders"><svg class="i"><use href="assets/icons.svg#sidebar"/></svg></button>
+        <label class="search"><svg class="i"><use href="assets/icons.svg#search"/></svg><input placeholder="Search notebooks & folders" value=""><kbd class="mouse-only">⌘K</kbd></label>
+        <a class="btn" href="editor.html#note"><svg class="i"><use href="assets/icons.svg#note"/></svg>Quick note</a>
+        <button class="btn primary" data-menu="m-new" data-align="end" title="Double-tap for a quick note"><svg class="i"><use href="assets/icons.svg#plus"/></svg>New</button>
+      </div>
+      <div class="crumbs" id="crumbs"></div>
+      <div class="title-row"><h1 id="ttl"></h1></div>
+      <div class="content" style="display:flex;flex-direction:column"><div class="empty" id="empty" style="flex:1"></div></div>
+    </main>
+    <template data-lib-overlays></template>
+  </div>
+</div>
+<script type="module">
+const ic = P.icon;
+// Simple line illustrations in the app's own style (no stock art).
+const illo = {
+  desk: `<svg class="illo" viewBox="0 0 200 150" fill="none" stroke="var(--text-3)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="52" y="24" width="78" height="104" rx="4" fill="var(--surface)" transform="rotate(-7 91 76)"/>
+    <rect x="66" y="20" width="78" height="104" rx="4" fill="var(--surface)"/>
+    <path d="M78 46h52M78 58h52M78 70h36" stroke="var(--line-2)"/>
+    <path d="M80 92c5-8 9-8 11 0s7 8 11 0 8-7 11 0" stroke="var(--accent-line)" stroke-width="2.4"/>
+    <path d="m150 112 22-58 8 3-22 58-9 5z" fill="var(--surface)"/><path d="m172 54 3-7 7 3-2 6"/></svg>`,
+  folder: `<svg class="illo" viewBox="0 0 200 150" fill="none" stroke="var(--text-3)" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M40 40a8 8 0 0 1 8-8h30l10 11h64a8 8 0 0 1 8 8v66a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8z" fill="var(--folder)" stroke="none"/>
+    <path d="M40 60a8 8 0 0 1 8-8h104a8 8 0 0 1 8 8v57a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8z" fill="var(--folder-2)" stroke="none"/>
+    <path d="M86 88h28M100 74v28" stroke="var(--text-3)" stroke-width="2" stroke-linecap="round"/></svg>`,
+  search: `<svg class="illo" viewBox="0 0 200 150" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round">
+    <circle cx="90" cy="68" r="34" fill="var(--surface)"/><path d="m115 93 30 30" stroke-width="5"/>
+    <path d="M74 68c4-7 8-7 10 0s7 7 10 0 7-6 10 0" stroke="var(--line-2)" stroke-width="2.4"/></svg>`,
+  star: `<svg class="illo" viewBox="0 0 200 150" fill="none" stroke="var(--text-3)" stroke-width="1.6" stroke-linejoin="round">
+    <rect x="62" y="22" width="76" height="104" rx="6" fill="var(--surface)"/><path d="m100 50 9 18 20 3-14 14 3 20-18-9-18 9 3-20-14-14 20-3z" fill="var(--accent)" stroke="var(--accent-line)"/></svg>`,
+  clock: `<svg class="illo" viewBox="0 0 200 150" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round"><circle cx="100" cy="75" r="46" fill="var(--surface)"/><path d="M100 48v27l18 11"/></svg>`,
+  trash: `<svg class="illo" viewBox="0 0 200 150" fill="none" stroke="var(--text-3)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 40h72M88 40v-8a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v8M70 40l5 78a8 8 0 0 0 8 7h34a8 8 0 0 0 8-7l5-78z" fill="var(--surface)"/><path d="m88 82 8 8 18-18" stroke="var(--ok)" stroke-width="2.4"/></svg>`,
+};
+const S = {
+  first: ['Library', '', 'all', illo.desk, 'Your desk is clear', 'Start a notebook, jot down a quick note, or bring in lecture slides as a PDF to write on.',
+    `<a class="btn primary" href="new-notebook.html">${ic('notebook')}New notebook</a><a class="btn" href="editor.html#note">${ic('note')}Quick note</a><a class="btn" href="import-pdf.html">${ic('import')}Import PDF</a>`],
+  folder: ['Exercises', 'Library / Semester 3', 'ex', illo.folder, 'Nothing in “Exercises” yet', 'Create something here, or drag notebooks onto this folder in the sidebar.',
+    `<a class="btn primary" href="new-notebook.html">${ic('plus')}New in this folder</a><button class="btn" data-open="dlg-move">${ic('folder-move')}Move items here</button>`],
+  search: ['Results for “lineare”', '', 'all', illo.search, 'No folders or notebooks called “lineare”', 'Search looks at names only, not handwriting. Try a shorter word or check the folder names in the sidebar.',
+    `<a class="btn" href="library.html">Clear search</a>`],
+  favourites: ['Favourites', '', 'favourites', illo.star, 'Star what you use every day', 'Tap ··· on any notebook, PDF or note and choose “Add to Favourites”. They’ll wait for you here.', ''],
+  recents: ['Recents', '', 'recents', illo.clock, 'Nothing opened yet', 'Notebooks you open or edit show up here, newest first.', ''],
+  trash: ['Trash', '', 'trash', illo.trash, 'Trash is empty', 'Deleted items stay here for 30 days before they’re gone for good.', ''],
+};
+function show() {
+  const key = S[location.hash.slice(1)] ? location.hash.slice(1) : 'first';
+  const [title, crumbs, side, art, h, p, acts] = S[key];
+  document.getElementById('ttl').textContent = title;
+  document.getElementById('crumbs').innerHTML = crumbs ? crumbs.split(' / ').map(c => `<span>${c}</span>`).join(ic('chev-r')) : '';
+  document.getElementById('crumbs').hidden = !crumbs;
+  document.getElementById('empty').innerHTML = `<div class="empty-inner">${art}<h2>${h}</h2><p>${p}</p>${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
+  document.querySelector('[data-sidebar]').innerHTML = P.sidebar(side);
+  if (key === 'first') { document.querySelector('.tree').innerHTML = '<p class="muted" style="padding:4px 10px;font-size:13px">No folders yet</p>'; document.querySelectorAll('.nav .count').forEach(c => c.remove()); }
+  if (key === 'search') document.querySelector('.search input').value = 'lineare';
+}
+addEventListener('hashchange', show);
+document.addEventListener('DOMContentLoaded', show);
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trash · Papery</title>
+<link rel="stylesheet" href="assets/papery.css">
+<script src="assets/viewer.js"></script>
+<script src="assets/mock.js" defer></script>
+<script src="assets/lib.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <div class="screen lib">
+    <aside class="sidebar" data-sidebar="trash"></aside>
+    <div class="drawer-scrim" data-drawer></div>
+    <main class="main">
+      <div class="topbar">
+        <button class="icon-btn menu-toggle" data-drawer aria-label="Show folders"><svg class="i"><use href="assets/icons.svg#sidebar"/></svg></button>
+        <label class="search"><svg class="i"><use href="assets/icons.svg#search"/></svg><input placeholder="Search notebooks & folders" value=""><kbd class="mouse-only">⌘K</kbd></label>
+        <a class="btn" href="editor.html#note"><svg class="i"><use href="assets/icons.svg#note"/></svg>Quick note</a>
+        <button class="btn primary" data-menu="m-new" data-align="end" title="Double-tap for a quick note"><svg class="i"><use href="assets/icons.svg#plus"/></svg>New</button>
+      </div>
+      <div class="title-row"><h1>Trash</h1>
+        <div class="tools"><button class="btn danger" data-toast="Trash emptied"><svg class="i"><use href="assets/icons.svg#trash"/></svg>Empty trash</button></div></div>
+      <div class="content">
+        <p class="muted" style="display:flex;gap:8px;align-items:center;margin:10px 0 6px;font-size:13.5px"><svg class="i"><use href="assets/icons.svg#info"/></svg>Deleted for good after 30 days.</p>
+        <div class="list" id="list"></div>
+      </div>
+    </main>
+    <template data-lib-overlays></template>
+  </div>
+</div>
+<script type="module">
+const ic = P.icon;
+const acts = `<span class="acts" style="gap:6px"><button class="btn sm" data-toast="Restored to Semester 2">${ic('restore')}Restore</button><button class="icon-btn sm" data-toast="Deleted for good" aria-label="Delete for good">${ic('x')}</button></span>`;
+const items = [
+  [{ kind: 'notebook', name: 'Analysis I (old)', cover: 'mist', paper: 'squared', pages: 48, path: 'Semester 2' }, '27 days left'],
+  [{ kind: 'note', name: 'Untitled note', cover: 'sage', paper: 'lined', pages: 1, path: 'Semester 3' }, '21 days left'],
+  [{ kind: 'pdf', name: 'Tutorial sheet 3 — draft', cover: 'moss', pages: 4, path: 'Semester 3 / Exercises' }, '4 days left'],
+];
+document.getElementById('list').innerHTML = items.map(([d, when]) => P.docRow(d, { when, acts })).join('');
+const st = document.createElement('style');
+st.textContent = '.row{grid-template-columns:44px minmax(0,1fr) 120px 150px}';
+document.head.append(st);
+</script>
+</body>
+</html>

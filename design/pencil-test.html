@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Pencil test</title>
+<link rel="stylesheet" href="assets/papery.css">
+<script>document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';</script>
+<style>
+  /* Measures what the browser gives us from a pen: sample rate, pressure, tilt, prediction, input-to-draw delay. */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--desk); color: var(--text); font-family: var(--font-ui);
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* inset:0 alone, not 100vh: on iPad 100vh includes the Safari bar, which stretched the canvas and pushed ink below the pen tip. */
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  #ink { background: var(--surface); }
+  .panel { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; margin: 0 auto; max-width: 760px;
+    background: var(--surface); box-shadow: var(--shadow-island); border-radius: var(--r-l); padding: 12px 14px; z-index: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  h1 { font-size: 15px; font-weight: 700; margin: 0 auto 0 4px; }
+  .row button { font: 500 13px var(--font-ui); color: var(--text); background: var(--bg-2); border: 0; border-radius: 999px; padding: 7px 12px; cursor: pointer; }
+  .row button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px 14px; margin: 12px 4px 2px; }
+  dt { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; }
+  dd { margin: 2px 0 0; font: 500 15px var(--font-mono); font-variant-numeric: tabular-nums; }
+  dd.good { color: var(--ok); } dd.bad { color: var(--danger); }
+  .hint { margin: 8px 4px 0; font-size: 12px; color: var(--text-2); }
+</style>
+</head>
+<body>
+<canvas id="ink"></canvas>
+<canvas id="tail"></canvas>
+<div class="panel">
+  <div class="row">
+    <h1>Pencil test</h1>
+    <button id="predict" aria-pressed="true">Prediction</button>
+    <button id="mark" aria-pressed="false">Show prediction</button>
+    <button id="penOnly" aria-pressed="true">Pen only</button>
+    <button id="clear">Clear</button>
+  </div>
+  <dl>
+    <div><dt>Input</dt><dd id="type">–</dd></div>
+    <div><dt>Samples / s</dt><dd id="hz">–</dd></div>
+    <div><dt>Events / s</dt><dd id="evhz">–</dd></div>
+    <div><dt>Frames / s</dt><dd id="fps">–</dd></div>
+    <div><dt>Input → draw</dt><dd id="lat">–</dd></div>
+    <div><dt>Pressure</dt><dd id="pressure">–</dd></div>
+    <div><dt>Tilt</dt><dd id="tilt">–</dd></div>
+    <div><dt>Predicted pts</dt><dd id="pred">–</dd></div>
+  </dl>
+  <p class="hint">Draw fast circles and zigzags. Pencil should show ~240 samples/s, varying pressure and tilt. Compare the gap between pen tip and ink with Apple Notes.</p>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const ink = $('ink'), tail = $('tail');
+// desynchronized lets Chromium skip the compositor for lower latency; Safari ignores it.
+const ctx = ink.getContext('2d', { desynchronized: true }), tctx = tail.getContext('2d', { desynchronized: true });
+const opt = { predict: true, mark: false, penOnly: true };
+let dpr = 1, stroke = null, color = '';
+
+function size() {
+  // Buffer size comes from the canvas's real CSS box, so 1 CSS px of pen movement is 1 px of ink everywhere.
+  dpr = devicePixelRatio || 1;
+  const r = ink.getBoundingClientRect();
+  for (const c of [ink, tail]) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0); }
+  color = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+}
+size();
+addEventListener('resize', size);
+
+for (const k of ['predict', 'mark', 'penOnly']) $(k).onclick = () => { opt[k] = !opt[k]; $(k).setAttribute('aria-pressed', opt[k]); };
+const wipe = c => c.clearRect(0, 0, ink.width, ink.height);
+$('clear').onclick = () => { wipe(ctx); wipe(tctx); };
+
+// Mouse reports pressure 0.5 while a button is down; treat that as "no pressure" so it still draws.
+const width = p => 0.8 + 3.6 * (p.pressure || 0.5);
+
+function segment(c, a, b, style) {
+  c.strokeStyle = style; c.lineCap = 'round'; c.lineWidth = (width(a) + width(b)) / 2;
+  c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+}
+const pt = e => { const r = ink.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, pressure: e.pressure, t: e.timeStamp }; };
+
+// Rates are counted per stroke, so pauses between strokes don't drag them down.
+function show(e, predicted) {
+  const s = stroke, secs = (e.timeStamp - s.t0) / 1000;
+  $('type').textContent = e.pointerType;
+  if (secs > 0.15) { $('hz').textContent = Math.round(s.samples / secs); $('evhz').textContent = Math.round(s.events / secs); }
+  $('lat').textContent = (s.lat / s.events).toFixed(1) + ' ms';
+  $('pressure').textContent = e.pressure.toFixed(2);
+  $('pressure').className = s.pMin < s.pMax - 0.05 ? 'good' : e.pointerType === 'pen' ? 'bad' : '';
+  $('tilt').textContent = e.altitudeAngle !== undefined
+    ? `${Math.round(e.altitudeAngle * 180 / Math.PI)}° / ${Math.round(e.azimuthAngle * 180 / Math.PI)}°`
+    : `${e.tiltX}° / ${e.tiltY}°`;
+  $('pred').textContent = predicted;
+}
+
+ink.addEventListener('pointerdown', e => {
+  if (opt.penOnly && e.pointerType === 'touch') return;
+  ink.setPointerCapture(e.pointerId);
+  stroke = { id: e.pointerId, last: pt(e), t0: e.timeStamp, samples: 0, events: 0, lat: 0, pMin: e.pressure, pMax: e.pressure };
+});
+
+ink.addEventListener('pointermove', e => {
+  if (!stroke || e.pointerId !== stroke.id) return;
+  const s = stroke;
+  for (const ce of e.getCoalescedEvents?.() || [e]) {
+    const p = pt(ce);
+    segment(ctx, s.last, p, color);
+    s.last = p; s.samples++;
+    s.pMin = Math.min(s.pMin, ce.pressure); s.pMax = Math.max(s.pMax, ce.pressure);
+  }
+  // The predicted tail is thrown away every event and redrawn from the newest real point.
+  wipe(tctx);
+  const pred = opt.predict ? e.getPredictedEvents?.() || [] : [];
+  let prev = s.last;
+  for (const pe of pred) { const p = pt(pe); segment(tctx, prev, p, opt.mark ? '#E5484D' : color); prev = p; }
+  s.events++;
+  s.lat += performance.now() - e.timeStamp;
+  show(e, pred.length);
+});
+
+const end = e => { if (stroke && e.pointerId === stroke.id) { stroke = null; wipe(tctx); } };
+ink.addEventListener('pointerup', end);
+ink.addEventListener('pointercancel', end);
+// The tail canvas sits on top for drawing only; it must not steal input.
+tail.style.pointerEvents = 'none';
+// iOS: stop long-press magnifier and double-tap zoom on the canvas.
+document.addEventListener('touchstart', e => { if (e.target === ink) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault());
+
+let frames = 0, f0 = performance.now();
+(function tick(now) {
+  frames++;
+  if (now - f0 >= 1000) { $('fps').textContent = Math.round(frames * 1000 / (now - f0)); frames = 0; f0 = now; }
+  requestAnimationFrame(tick);
+})(f0);
+</script>
+</body>
+</html>
