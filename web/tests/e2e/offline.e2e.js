@@ -187,6 +187,8 @@ test('logging out removes this account\'s notebooks from the device', async () =
   await until(async () => strokes(await els(id)) === 1);
   await page.goto(`${srv.url}settings.html`);
   assert.ok((await page.evaluate(() => indexedDB.databases())).some(d => d.name === 'papery-anna'));
+  // Everything uploaded first (the library's own changes too): otherwise logging out rightly asks first.
+  await page.waitForSelector('#pending.status-ok');
   await page.click('#outBtn');
   await page.waitForURL(/login\.html/);
   assert.equal((await page.evaluate(() => indexedDB.databases())).some(d => d.name === 'papery-anna'), false);
