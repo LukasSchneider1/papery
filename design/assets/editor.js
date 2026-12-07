@@ -59,7 +59,7 @@
   const stepPt = (pt, dir) => (dir > 0 ? PT.find(x => x > pt) ?? PT.at(-1) : PT.findLast(x => x < pt) ?? PT[0]);
   const palette = t => (t === 'highlighter' ? P.highs : P.inks);
   const colorOf = t => (st.color[t] === 6 ? st.custom[t] : palette(t)[st.color[t]][1]);
-  // The bar holds tool groups as plain icons (like GoodNotes); pen, marker and shapes share the drawing group.
+  // The bar holds tool groups as plain icons; pen, marker and shapes share the drawing group.
   const DRAW = ['pen', 'highlighter', 'shapes'];
   const groupOf = t => (DRAW.includes(t) ? 'draw' : t);
   const GROUPS = [['lasso', 'Lasso', 'L', 'lasso'], ['draw', 'Draw', 'P', 'pen'], ['eraser', 'Eraser', 'E', 'eraser'], ['text', 'Text', 'T', 'text']];
