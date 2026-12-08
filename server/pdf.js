@@ -143,7 +143,7 @@ export async function buildPdf({ els, readAsset, book, only = null, paper = true
   // the fonts before it lack (the CJK font is 3.5 MB; read once, but only the used glyphs go into the PDF).
   const fontsFor = async text => {
     const main = await font(MAIN.includes(text.font) ? text.font : 'sans');
-    let missing = [...String(text.text)].map(ch => ch.codePointAt(0)).filter(cp => !main.chars.has(cp) && !/\s/.test(String.fromCodePoint(cp)));
+    let missing = [...String(text.text)].filter(ch => !MODIFIER.test(ch) && !/\s/.test(ch)).map(ch => ch.codePointAt(0)).filter(cp => !main.chars.has(cp));
     const used = [];
     for (const k of FALLBACKS) {
       if (!missing.length) break;

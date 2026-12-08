@@ -67,6 +67,14 @@ test('only the used glyphs of a fallback go into the PDF; what no font has becom
   assert.match(unicode, /<003F>/i); // "?" in the main font
 });
 
+test('joiners and variation selectors alone pull in no fallback font', async () => {
+  const els = { p: page('a'), t: { type: 'text', page: 'p', z: 'a', x: 10, y: 10, w: 80, pt: 12, text: 'a\u200bb\ufe0f', color: '#1E2125', font: 'sans' } };
+  const out = await PDFDocument.load(await buildPdf({ els, readAsset: noAssets }));
+  const fonts = out.getPages()[0].node.Resources().lookup(out.context.obj('Font'));
+  const names = fonts.keys().map(k => out.context.lookup(fonts.get(k)).lookup(out.context.obj('BaseFont')).toString());
+  assert.ok(names.every(n => /SchibstedGrotesk/.test(n)), names.join());
+});
+
 test('a word wider than its text box breaks into lines inside the box, as in the editor', async () => {
   const els = { p: page('a'), t: { type: 'text', page: 'p', z: 'a', x: 10, y: 10, w: 40, pt: 12, text: 'x'.repeat(60), color: '#1E2125', font: 'mono' } };
   const out = await PDFDocument.load(await buildPdf({ els, readAsset: noAssets }), { updateMetadata: false });

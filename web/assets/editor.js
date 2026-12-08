@@ -1808,7 +1808,8 @@ $('scroll').addEventListener('touchcancel', () => { pinch = null; });
 let taps = null;
 const TAP_MS = 350, TAP_MOVE = 12;
 $('scroll').addEventListener('touchstart', e => {
-  if (readOnly || [...e.touches].some(x => x.touchType === 'stylus')) { taps = null; return; }
+  // While typing in a text box, undo belongs to the text (as with the keyboard).
+  if (readOnly || editing || [...e.touches].some(x => x.touchType === 'stylus')) { taps = null; return; }
   if (!taps) taps = { t0: now(), n: 0, at: new Map() };
   for (const x of e.changedTouches) taps.at.set(x.identifier, [x.clientX, x.clientY]);
   taps.n = Math.max(taps.n, e.touches.length);
