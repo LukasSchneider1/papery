@@ -9,8 +9,8 @@ A notebook app for handwriting that runs in the browser, on any tablet or comput
 Write with a pen, your finger or a mouse.
 
 [![tests](https://github.com/LukasSchneider1/papery/actions/workflows/tests.yml/badge.svg)](https://github.com/LukasSchneider1/papery/actions/workflows/tests.yml)
-![License: MIT](https://img.shields.io/badge/license-MIT-C4F135?labelColor=16181B)
-![Docker: amd64 and arm64](https://img.shields.io/badge/docker-amd64%20%2F%20arm64-C4F135?labelColor=16181B)
+![License: MIT](docs/badges/license.svg)
+![Docker: amd64 and arm64](docs/badges/docker.svg)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/editor-dark.jpg">
