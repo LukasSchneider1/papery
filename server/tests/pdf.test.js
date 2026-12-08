@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { PDFDocument, degrees } from 'pdf-lib';
+import fontkit from '@pdf-lib/fontkit';
 import { buildPdf } from '../pdf.js';
 import { PdfTree, fileName, layout } from '../pdftree.js';
 import { LIMITS } from '../pdfjob.js';
@@ -26,22 +27,52 @@ test('pages in order and size, filtered on request; a never opened notebook is o
   assert.deepEqual(await sizes(await buildPdf({ els: {}, readAsset: noAssets, book: { size: [216, 279] } })), [[612, 791]]);
 });
 
-test('text boxes use the editor\'s fonts; Greek, Cyrillic and maths fall back to DejaVu Sans, the rest becomes "?"', async () => {
+test('text boxes use the editor\'s fonts; other characters fall back to DejaVu Sans, Droid Sans Fallback (CJK) and Noto Emoji', async () => {
   const els = {
     p: page('a'),
-    h: { type: 'text', page: 'p', z: 'a', x: 10, y: 10, w: 80, pt: 12, text: 'Grüße αβγ жЯ ∑→ 日本', color: '#1E2125', font: 'hand' },
+    h: { type: 'text', page: 'p', z: 'a', x: 10, y: 10, w: 80, pt: 12, text: 'Grüße αβγ жЯ ∑→ 日本 かな 한국 👍🏽 🦜 👩\u200d💻 ❤\ufe0f', color: '#1E2125', font: 'hand' },
     m: { type: 'text', page: 'p', z: 'b', x: 10, y: 60, w: 80, pt: 12, text: 'plain mono', color: '#1E2125', font: 'mono' },
   };
   const out = await PDFDocument.load(await buildPdf({ els, readAsset: noAssets }));
   const fonts = out.getPages()[0].node.Resources().lookup(out.context.obj('Font'));
   const dicts = [...new Set(fonts.keys().map(k => out.context.lookup(fonts.get(k))))]; // (one entry per drawn run, same font)
   const names = [...new Set(dicts.map(d => d.lookup(out.context.obj('BaseFont')).toString()))];
-  assert.equal(names.length, 3, names.join());
-  assert.match(names.join(), /Caveat/); assert.match(names.join(), /DejaVuSans/); assert.match(names.join(), /SplineSansMono/);
-  // What each font says its glyphs are (ToUnicode): the fallback has the Greek, nobody has 日.
+  assert.equal(names.length, 5, names.join());
+  for (const n of [/Caveat/, /DejaVuSans/, /SplineSansMono/, /DroidSansFallback/, /NotoEmoji/]) assert.match(names.join(), n);
+  // What each font says its glyphs are (ToUnicode): every character found a font. Skin tones, joiners and
+  // variation selectors are left out rather than drawn as glyphs of their own.
   const unicode = dicts.map(d => zlib.inflateSync(out.context.lookup(d.get(out.context.obj('ToUnicode'))).getContents()).toString()).join('\n');
-  for (const cp of ['00FC', '03B1', '0436', '2211', '2192']) assert.match(unicode, new RegExp(`<${cp}>`, 'i'), cp);
-  assert.doesNotMatch(unicode, /<65E5>/i);
+  for (const cp of ['00FC', '03B1', '0436', '2211', '2192', '65E5', '304B', 'D55C', 'D83DDC4D', 'D83EDD9C', 'D83DDC69', 'D83DDCBB', '2764']) assert.match(unicode, new RegExp(`<${cp}>`, 'i'), cp);
+  for (const cp of ['D83CDFFD', '200D', 'FE0F']) assert.doesNotMatch(unicode, new RegExp(`<${cp}>`, 'i'), cp);
+});
+
+// pdf-lib's subsetter shifts every glyph after one with odd-length data: it comes out blank (tools/fonts/prepare.py).
+test('every font\'s glyph data has even lengths, so subsetting keeps each glyph whole', async () => {
+  for (const file of (await fs.readdir(new URL('../fonts/', import.meta.url))).filter(f => f.endsWith('.ttf'))) {
+    const { offsets } = fontkit.create(await fs.readFile(new URL(`../fonts/${file}`, import.meta.url))).loca;
+    assert.ok(offsets.every(o => o % 2 === 0), file);
+  }
+});
+
+test('only the used glyphs of a fallback go into the PDF; what no font has becomes "?"', async () => {
+  const els = { p: page('a'), t: { type: 'text', page: 'p', z: 'a', x: 10, y: 10, w: 80, pt: 12, text: '日本 \u{10FFFD}', color: '#1E2125', font: 'sans' } };
+  const bytes = await buildPdf({ els, readAsset: noAssets });
+  assert.ok(bytes.length < 60_000, `${bytes.length} bytes`); // the whole CJK font is 3.5 MB
+  const out = await PDFDocument.load(bytes);
+  const fonts = out.getPages()[0].node.Resources().lookup(out.context.obj('Font'));
+  const unicode = fonts.keys().map(k => {
+    const d = out.context.lookup(fonts.get(k));
+    return d.lookup(out.context.obj('BaseFont')).toString() + zlib.inflateSync(out.context.lookup(d.get(out.context.obj('ToUnicode'))).getContents()).toString();
+  }).find(u => /SchibstedGrotesk/.test(u));
+  assert.match(unicode, /<003F>/i); // "?" in the main font
+});
+
+test('joiners and variation selectors alone pull in no fallback font', async () => {
+  const els = { p: page('a'), t: { type: 'text', page: 'p', z: 'a', x: 10, y: 10, w: 80, pt: 12, text: 'a\u200bb\ufe0f', color: '#1E2125', font: 'sans' } };
+  const out = await PDFDocument.load(await buildPdf({ els, readAsset: noAssets }));
+  const fonts = out.getPages()[0].node.Resources().lookup(out.context.obj('Font'));
+  const names = fonts.keys().map(k => out.context.lookup(fonts.get(k)).lookup(out.context.obj('BaseFont')).toString());
+  assert.ok(names.every(n => /SchibstedGrotesk/.test(n)), names.join());
 });
 
 test('a word wider than its text box breaks into lines inside the box, as in the editor', async () => {

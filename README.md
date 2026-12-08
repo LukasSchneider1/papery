@@ -31,7 +31,7 @@ notebook is also a plain PDF in a folder you can mirror anywhere.
 
 ## Features
 
-- ✍️ **Pen, marker, shapes, eraser, lasso and text.** Hold the pen still to snap a line or a circle.
+- ✍️ **Pen, marker, shapes, eraser, lasso and text.** Hold the pen still to snap a line or a circle; tap with two fingers to undo.
 - 📄 **Write on PDFs.** Import lecture slides, scan a sheet, add photos, rotate a page to landscape.
 - 📚 **Folders, covers and paper.** Favourites, trash, search; blank, lined, squared or dotted paper.
 - 🔄 **Live on every device.** No save or sync button; keeps working when the connection drops.

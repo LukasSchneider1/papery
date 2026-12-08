@@ -1,0 +1,21 @@
+# Weekly update pull requests, grouped per ecosystem so they come as a few small PRs, not one per package.
+# A release must be a week old before it's proposed, so a hijacked or broken one is usually pulled by then.
+# Security fixes come on their own as soon as they're known (Dependabot security updates are on).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      npm: { patterns: ['*'] }
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      actions: { patterns: ['*'] }

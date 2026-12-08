@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Pen and touch:** tap with two fingers to undo, with three to redo. `E` or the eraser button switches to the
+  eraser and, pressed again, back to the tool before. A pen's eraser end or side button erases while held
+  (Surface, Wacom and most Android pens; the Apple Pencil has neither).
+- **Server PDFs:** Chinese, Japanese, Korean and emoji (in black and white) instead of "?", from two new fallback
+  fonts (Droid Sans Fallback, Noto Emoji). The fonts add about 4.5 MB to the Docker image.
+- Dependabot opens weekly update pull requests for npm, Docker and GitHub Actions.
+
 ## 1.0.0 (2026-12)
 
 The first release.

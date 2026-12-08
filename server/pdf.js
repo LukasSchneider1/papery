@@ -48,11 +48,19 @@ function drawStroke(page, f, H, dark) {
 }
 
 // Text boxes, in the editor's own fonts (made plain TrueType in server/fonts/), wrapped like the
-// editor does (wrapText), so the PDF breaks lines where the page does. Characters a font lacks (Greek, Cyrillic,
-// maths, arrows…) come from DejaVu Sans, as a browser falls back to another font; only what neither
-// has (emoji, Chinese…) becomes "?".
-const FONT_FILES = { sans: 'schibsted-grotesk.ttf', hand: 'caveat.ttf', mono: 'spline-sans-mono.ttf', fallback: 'dejavu-sans.ttf' };
-const faces = new Map(); // read once per process: key -> Promise<{ bytes, chars }>
+// editor does (wrapText), so the PDF breaks lines where the page does. Characters a font lacks come from the
+// fallbacks in turn, as a browser falls back to other fonts: DejaVu Sans (Greek, Cyrillic, maths, arrows…),
+// Droid Sans Fallback (Chinese, Japanese, Korean), Noto Emoji (emoji, in black and white: pdf-lib can't
+// embed colour glyphs). Only what none has becomes "?".
+const FONT_FILES = {
+  sans: 'schibsted-grotesk.ttf', hand: 'caveat.ttf', mono: 'spline-sans-mono.ttf',
+  fallback: 'dejavu-sans.ttf', cjk: 'droid-sans-fallback.ttf', emoji: 'noto-emoji.ttf',
+};
+const MAIN = ['sans', 'hand', 'mono'], FALLBACKS = ['fallback', 'cjk', 'emoji'];
+// Joiners, variation selectors and skin tones only change how the emoji before them looks. Without text shaping
+// they'd be drawn as glyphs of their own (or "?"), so they're left out.
+const MODIFIER = /^[\u200b-\u200d\ufe00-\ufe0f\u{1f3fb}-\u{1f3ff}]$/u;
+const faces = new Map(); // read once per process, and only when first needed: key -> Promise<{ bytes, chars }>
 function face(k) {
   if (!faces.has(k)) {
     faces.set(k, fs.readFile(new URL(`./fonts/${FONT_FILES[k]}`, import.meta.url)).then(bytes => ({ bytes, chars: new Set(fontkit.create(bytes).characterSet) })));
@@ -60,15 +68,16 @@ function face(k) {
   return faces.get(k);
 }
 
-function drawText(page, f, H, dark, main, fallback) {
+function drawText(page, f, H, dark, main, fallbacks) {
   const size = f.pt * 0.3528 * PT * (f.font === 'hand' ? 1.3 : 1); // pt on paper; hand is drawn larger, as in the editor
   const pad = { x: 0.3 * size, y: 0.2 * size }, width = f.w * PT - 2 * pad.x, lh = size * 1.3;
   // A string as runs of one font each.
   const runs = str => {
     const out = [];
     for (let ch of str) {
+      if (MODIFIER.test(ch)) continue;
       const cp = ch.codePointAt(0);
-      let font = main.chars.has(cp) ? main : fallback?.chars.has(cp) ? fallback : null;
+      let font = main.chars.has(cp) ? main : fallbacks.find(fb => fb.chars.has(cp));
       if (!font) { font = main; ch = /\s/.test(ch) ? ' ' : '?'; } // a thin or no-break space the font lacks is still a space
       if (out.at(-1)?.font === font) out.at(-1).text += ch; else out.push({ font, text: ch });
     }
@@ -130,10 +139,20 @@ export async function buildPdf({ els, readAsset, book, only = null, paper = true
     if (!fonts.has(k)) fonts.set(k, face(k).then(async ({ bytes, chars }) => ({ chars, pdf: await pdf.embedFont(bytes, { subset: true }) })));
     return fonts.get(k);
   };
+  // The text's font, and of the fallbacks only those it needs: a fallback is embedded only when it has a character
+  // the fonts before it lack (the CJK font is 3.5 MB; read once, but only the used glyphs go into the PDF).
   const fontsFor = async text => {
-    const main = await font(FONT_FILES[text.font] && text.font !== 'fallback' ? text.font : 'sans');
-    const needs = [...String(text.text)].some(ch => !main.chars.has(ch.codePointAt(0)) && !/\s/.test(ch));
-    return [main, needs ? await font('fallback') : null];
+    const main = await font(MAIN.includes(text.font) ? text.font : 'sans');
+    let missing = [...String(text.text)].filter(ch => !MODIFIER.test(ch) && !/\s/.test(ch)).map(ch => ch.codePointAt(0)).filter(cp => !main.chars.has(cp));
+    const used = [];
+    for (const k of FALLBACKS) {
+      if (!missing.length) break;
+      const { chars } = await face(k);
+      if (!missing.some(cp => chars.has(cp))) continue;
+      used.push(await font(k));
+      missing = missing.filter(cp => !chars.has(cp));
+    }
+    return [main, used];
   };
 
   const rows = new Map(); // `${width}|${color}` -> dot row, for dotted paper
