@@ -5,12 +5,12 @@
 # Papery
 
 **Handwritten notebooks on your own server.**<br>
-A notebook app for handwriting that runs in the browser. Built for iPad and Apple Pencil,
-works on any tablet or computer.
+A notebook app for handwriting that runs in the browser, on any tablet or computer.
+Write with a pen, your finger or a mouse.
 
 [![tests](https://github.com/LukasSchneider1/papery/actions/workflows/tests.yml/badge.svg)](https://github.com/LukasSchneider1/papery/actions/workflows/tests.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-C4F135?labelColor=16181B)
-![Docker: amd64 | arm64](https://img.shields.io/badge/docker-amd64%20%7C%20arm64-C4F135?labelColor=16181B)
+![Docker: amd64 and arm64](https://img.shields.io/badge/docker-amd64%20%2F%20arm64-C4F135?labelColor=16181B)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/editor-dark.jpg">
@@ -21,7 +21,7 @@ works on any tablet or computer.
 
 A free, self-hosted notes app for handwriting.
 Your notes shouldn't depend on someone else's cloud or a subscription. Papery is one small Docker container:
-open it in Safari on the iPad and write. Every stroke is on your server half a second later, and every
+open it in the browser on your tablet or computer and write. Every stroke is on your server half a second later, and every
 notebook is also a plain PDF in a folder you can mirror anywhere.
 
 <div align="center">
@@ -69,5 +69,5 @@ MIT, see [LICENSE](LICENSE). Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD
 Papery is a hobby project, provided as is, without warranty. You run your own instance, so keeping its server,
 updates and backups safe is up to you. Found a security problem? See [SECURITY.md](SECURITY.md).
 
-<sub>Papery is an independent open-source project, not affiliated with, endorsed or sponsored by Apple Inc. iPad, Apple
-Pencil and Safari are trademarks of Apple Inc., registered in the U.S. and other countries and regions.</sub>
+<sub>Papery is an independent open-source project, not affiliated with, endorsed or sponsored by any device or browser
+maker. All trademarks belong to their owners.</sub>
