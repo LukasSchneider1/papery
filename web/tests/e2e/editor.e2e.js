@@ -93,6 +93,66 @@ test('erasers: area cuts a stroke in two, stroke removes it whole, one undo brin
   await page.context().close();
 });
 
+test('quick eraser: E and the eraser button go to the eraser and back to the tool before', async () => {
+  const { page } = await openNew('Quick eraser');
+  const tool = () => page.$eval('#ed', el => el.dataset.tool);
+  await page.keyboard.press('h');
+  await page.keyboard.press('e');
+  assert.equal(await tool(), 'eraser');
+  await page.keyboard.press('e');
+  assert.equal(await tool(), 'marker');
+  await page.keyboard.press('l');
+  await page.click('#tools [data-tool="eraser"]');
+  assert.equal(await tool(), 'eraser');
+  await page.click('#tools [data-tool="eraser"]');
+  assert.equal(await tool(), 'lasso');
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
+
+test('pen side button erases whatever the tool; two fingers tap to undo, three to redo, a pinch does neither', async () => {
+  const page = await loggedIn(browser, srv.url, { hasTouch: true });
+  const { id, box } = await openNew('Pen and taps', page);
+  const cdp = await page.context().newCDPSession(page);
+  await drag(page, box, line(60, 120, 500, 120));
+  await drag(page, box, line(60, 300, 500, 300));
+  await onServer(id, x => of(x, 'stroke').length === 2);
+  await page.click('#tools [data-tool="eraser"]');
+  await page.click('[data-erase="stroke"]');
+  await page.keyboard.press('p');
+
+  // The pen with its side button held: erases, and the pen stays the tool.
+  const pen = (type, [x, y], button = 'right', buttons = 2) =>
+    cdp.send('Input.dispatchMouseEvent', { type, x: box.x + x, y: box.y + y, button, buttons, pointerType: 'pen', force: 0.5, clickCount: 1 });
+  const pts = line(200, 280, 200, 320);
+  await pen('mousePressed', pts[0]);
+  for (const p of pts.slice(1)) await pen('mouseMoved', p, 'none');
+  await pen('mouseReleased', pts.at(-1), 'right', 0);
+  await onServer(id, x => of(x, 'stroke').length === 1);
+  assert.equal(await page.$eval('#ed', el => el.dataset.tool), 'pen');
+
+  const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], i) => ({ x: box.x + x, y: box.y + y, id: i })) });
+  const tap = async n => {
+    const at = Array.from({ length: n }, (_, i) => [300 + i * 60, 450]);
+    await touch('touchStart', at);
+    await touch('touchEnd', []);
+  };
+  await tap(2);
+  await onServer(id, x => of(x, 'stroke').length === 2);
+  await tap(3);
+  await onServer(id, x => of(x, 'stroke').length === 1);
+  await tap(2);
+  await onServer(id, x => of(x, 'stroke').length === 2);
+  // A pinch: the fingers move apart; nothing is undone.
+  await touch('touchStart', [[300, 450], [360, 450]]);
+  for (let d = 70; d <= 200; d += 10) await touch('touchMove', [[330 - d / 2, 450], [330 + d / 2, 450]]);
+  await touch('touchEnd', []);
+  await page.waitForTimeout(600);
+  assert.equal(of(await els(id), 'stroke').length, 2);
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
+
 test('lasso: select, move, copy and paste, delete', async () => {
   const { page, id, box } = await openNew('Lasso');
   await drag(page, box, line(100, 150, 250, 150));

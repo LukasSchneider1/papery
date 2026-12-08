@@ -39,6 +39,8 @@ tiny-inflate, brotli (decoder), dfa, clone, deep-equal, base64-js, buffer (MIT) 
 |---|---|---|
 | Schibsted Grotesk, Spline Sans Mono, Caveat (the editor's fonts, converted to static TrueType at weight 400) | SIL OFL 1.1 | `server/fonts/OFL-*.txt` |
 | DejaVu Sans 2.37 (fallback for Greek, Cyrillic, symbols) | Bitstream Vera license, DejaVu changes public domain | `server/fonts/LICENSE-dejavu.txt` |
+| Droid Sans Fallback (Android Open Source Project; fallback for Chinese, Japanese, Korean) | Apache-2.0 | `server/fonts/LICENSE-droid.txt` |
+| Noto Emoji (monochrome; fallback for emoji) | SIL OFL 1.1 | `server/fonts/OFL-notoemoji.txt` |
 
 ### ieee754 (bundled in @pdf-lib/fontkit)
 

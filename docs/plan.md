@@ -79,11 +79,11 @@ Data is stored by ID, so renames are cheap. The `PDF/` tree uses real names, for
 
 **4. PDF (done, see gaps)**
 - Import with pdf.js (vendored, `web/vendor/pdfjs-4.10.38/`): a new notebook from a PDF (library), or all pages or a range into a notebook, before or after the current page or at the end. PDF pages render under the ink at screen resolution.
-- Server PDFs with pdf-lib (`server/pdf.js`): paper, embedded PDF pages (stay vector), ink as vector paths from the editor's own geometry (`ink.js` `SvgPath`), images, text boxes in the editor's own fonts (static TrueType copies in `server/fonts/`, embedded as subsets with `@pdf-lib/fontkit`, DejaVu Sans as fallback for Greek, Cyrillic and symbols). Imported pages keep their rotation and crop box.
+- Server PDFs with pdf-lib (`server/pdf.js`): paper, embedded PDF pages (stay vector), ink as vector paths from the editor's own geometry (`ink.js` `SvgPath`), images, text boxes in the editor's own fonts (static TrueType copies in `server/fonts/`, embedded as subsets with `@pdf-lib/fontkit`, fallbacks in turn: DejaVu Sans for Greek, Cyrillic and symbols, Droid Sans Fallback for Chinese, Japanese and Korean, Noto Emoji in black and white; prepared by `tools/fonts/prepare.py`). Imported pages keep their rotation and crop box.
 - `PDF/` tree per user (`server/pdftree.js`): rebuilt `PAPERY_PDF_DELAY` s after a change, follows renames, moves, trash and deletes; safe file names on every OS; `pdf-index.json` outside the mirrored folder.
 - Export sheet: whole notebook, this page or a range; PDF (server) or PNG/JPG (one page, rendered in the browser); paper on or off. Library: Export PDF per notebook.
 - Viewing (reworked after iPad tests): zoom is a camera over pages laid out once at "fit" (100 % is the minimum), so pinching keeps the spot under the fingers exactly, live. Horizontal flow shows one page at a time with a swipe carousel. Zoomed in, the part on screen is drawn again at full resolution ("detail" canvases, PDF regions via pdf.js), so ink and slides stay sharp up to 500 %.
-- Gaps: characters neither the editor's fonts nor DejaVu Sans have (emoji, Chinese, Japanese, Korean…) become "?" in server PDFs; Share only appears on HTTPS (the browser's share sheet needs it).
+- Gaps: characters none of the fonts has (rare scripts) become "?" in server PDFs, and emoji are black and white there; Share only appears on HTTPS (the browser's share sheet needs it).
 
 **5. Offline and several devices (done)**
 - Live updates: one server-sent event stream per page (`GET /api/events`); a change pulls just that document on the account's other pages and devices. Streams re-check the login every 25 s; a slow poll stays as fallback.

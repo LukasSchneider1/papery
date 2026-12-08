@@ -1,0 +1,17 @@
+# Weekly update pull requests, grouped per ecosystem so they come as a few small PRs, not one per package.
+# Security fixes come on their own as soon as they're known (Dependabot alerts are on).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      npm: { patterns: ['*'] }
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      actions: { patterns: ['*'] }

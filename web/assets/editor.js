@@ -712,8 +712,13 @@ function point(e, node, prev) {
   return p;
 }
 
+// A pen's eraser end (button 5) or held side button (button 2) erases for this one stroke, whatever the tool.
+// The Apple Pencil has neither; Surface, Wacom and most Android styluses do.
+const penErases = e => e.pointerType === 'pen' && (e.button === 5 || e.button === 2 || (e.buttons & 34) !== 0);
+$('pages').addEventListener('contextmenu', e => { if (e.pointerType === 'pen' || act?.penErase) e.preventDefault(); }); // the side button would open the menu
 $('pages').addEventListener('pointerdown', e => {
-  if (e.button > 0) return;
+  const penErase = penErases(e);
+  if (e.button > 0 && !penErase) return;
   if (readOnly) { readTap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now() }; return; }
   const pgEl = e.target.closest('.page'), node = pgEl && byEl.get(pgEl);
   if (!node || e.target.closest('.tbox, .float')) return;
@@ -724,18 +729,19 @@ $('pages').addEventListener('pointerdown', e => {
     else return;
   }
   Tools.closePops(); closeMenus();
-  if (st.tool === 'text') {
+  const tool = penErase ? 'eraser' : st.tool;
+  if (tool === 'text') {
     e.preventDefault();
     if (selT || editing) { endText(); deselectT(); return; } // the first tap outside just ends editing
     textTap = { id: e.pointerId, node, p: toMM(e, node) };
     return;
   }
   deselectT();
-  if (sel && st.tool !== 'lasso') clearSel();
+  if (sel && tool !== 'lasso') clearSel();
   e.preventDefault();
   pgEl.setPointerCapture(e.pointerId);
   if (!node.canvas.width) fit(node);
-  act = { id: e.pointerId, type: e.pointerType, node, tool: st.tool, t0: now(), last: e.timeStamp };
+  act = { id: e.pointerId, type: e.pointerType, node, tool, penErase, t0: now(), last: e.timeStamp };
   act.pts = [point(e, node)];
   live.classList.toggle('hl', act.tool === 'marker');
   attachLive(node);
@@ -1797,6 +1803,31 @@ $('scroll').addEventListener('touchmove', e => {
 $('scroll').addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; });
 $('scroll').addEventListener('touchcancel', () => { pinch = null; });
 
+// Tapping with two fingers undoes, with three redoes. A tap is quick and its fingers stay put, so a pinch or a pan
+// never counts. Fingers only: the Pencil resting on the glass is no tap.
+let taps = null;
+const TAP_MS = 350, TAP_MOVE = 12;
+$('scroll').addEventListener('touchstart', e => {
+  if (readOnly || [...e.touches].some(x => x.touchType === 'stylus')) { taps = null; return; }
+  if (!taps) taps = { t0: now(), n: 0, at: new Map() };
+  for (const x of e.changedTouches) taps.at.set(x.identifier, [x.clientX, x.clientY]);
+  taps.n = Math.max(taps.n, e.touches.length);
+}, { passive: true });
+$('scroll').addEventListener('touchmove', e => {
+  if (!taps) return;
+  for (const x of e.changedTouches) {
+    const [x0, y0] = taps.at.get(x.identifier) || [x.clientX, x.clientY];
+    if (Math.hypot(x.clientX - x0, x.clientY - y0) > TAP_MOVE) taps.moved = true;
+  }
+}, { passive: true });
+$('scroll').addEventListener('touchend', e => {
+  if (!taps || e.touches.length) return;
+  const { n, moved, t0 } = taps;
+  taps = null;
+  if (!moved && now() - t0 < TAP_MS && (n === 2 || n === 3)) $(n === 2 ? 'undo' : 'redo').click(); // the buttons' target (split view)
+});
+$('scroll').addEventListener('touchcancel', () => { taps = null; });
+
 // Turning pages (horizontal flow, at 100 %): one finger drags the strip of pages, the neighbour comes in
 // from the side, and on release it settles on the next page or back, depending on distance and speed.
 // Zoomed in, one finger scrolls around the page instead. Past the last page, a long pull adds one.
@@ -2294,7 +2325,8 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') { deselectT(); return clearSel(); }
   if (paged() && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !sel && !selT) { e.preventDefault(); return stepPage(e.key === 'ArrowRight' ? 1 : -1); }
   if (e.key === 'PageDown' || e.key === 'PageUp') { e.preventDefault(); return stepPage(e.key === 'PageDown' ? 1 : -1); }
-  const tool = { p: 'pen', h: 'marker', s: 'shape', e: 'eraser', l: 'lasso', t: 'text' }[k];
+  if (k === 'e' && !mod && !e.altKey) return Tools.toggleEraser();
+  const tool = { p: 'pen', h: 'marker', s: 'shape', l: 'lasso', t: 'text' }[k];
   if (tool && !mod && !e.altKey) Tools.setTool(tool);
 });
 

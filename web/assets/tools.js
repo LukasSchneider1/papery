@@ -106,6 +106,14 @@ export function setTool(k) {
   fire('tool');
 }
 
+// E or the eraser button: to the eraser, and again back to the tool before it. The closest a web page gets to
+// the Pencil's double-tap, which Safari never passes on.
+let back = null;
+export function toggleEraser() {
+  if (st.tool !== 'eraser') { back = st.tool; return setTool('eraser'); }
+  setTool(back || st.draw);
+}
+
 const POPS = { pen: 'pop-pen', shape: 'pop-shapes', text: 'pop-text' };
 export const closePops = () => document.querySelectorAll('.pop.open').forEach(p => p.classList.remove('open'));
 function togglePop(pop, b) {
@@ -193,6 +201,7 @@ export function init() {
     e.stopPropagation();
     if ('image' in b.dataset) return fire('image');
     const k = b.dataset.tool;
+    if (k === 'eraser') return toggleEraser();
     if (k === groupOf(st.tool)) { st.open = !st.open; save(); closePops(); return render(); } // same tool: hide or show its options
     setTool(k === 'draw' ? st.draw : k);
   });
