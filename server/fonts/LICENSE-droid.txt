@@ -2,6 +2,9 @@ Droid Sans Fallback (DroidSansFallback.ttf), from the Android Open Source Projec
 Copyright 2006-2010 Google Corp. Droid is a trademark of Google Corp.
 Licensed under the Apache License, Version 2.0; full text below.
 
+Modified for Papery by tools/fonts/prepare.py: each glyph's data is padded to a multiple of 4 bytes
+(the outlines are unchanged).
+
 
                                  Apache License
                            Version 2.0, January 2004
